@@ -12,4 +12,5 @@ public import UnavoidableBalls.Examples
 public import UnavoidableBalls.Addendum
 public import UnavoidableBalls.Exhaustion
 public import UnavoidableBalls.Brownian
+public import UnavoidableBalls.BrownianIncrements
 public import UnavoidableBalls.Main

@@ -68,4 +68,4 @@ theorem beads_avoidableFrom_iff {r : ℕ → ℝ} (hr : ∀ n, 0 < r n)
 ```
 
 `d = 3`, `κ = 1`, `cₙ = (n+2) e₀`, `‖cₙ‖ = n+2`, `|cₙ - cₘ| = |n-m| ≥ 1`: `ε = 1/2`. `V` is the line spanned by `e₀` (`(ℝ ∙ e₀).toAffineSubspace`), of dimension `1 = d-2` (`finrank_span_singleton`). `rₙ log(n+2) ≤ M` (`log(n+2) > 0`). The origin is not in the balls: `rₙ < n+2` for all `n`,
-because the balls are disjoint: `rₙ + r_{n+1} ≤ 1` (the segment between the centres would otherwise contain a common point), so `rₙ < 1`. (⇒) `theorem1_codim_two`; (⇐) `proposition1` with `IsBallConfiguration.locallyFinite`. `(rₙ/‖cₙ‖)^(3-2) = rₙ/(n+2)`.
+because the balls are disjoint: `rₙ + r_{n+1} ≤ 1` (`disjoint_closedBall_closedBall_iff`), so `rₙ < 1`. (⇒) `theorem1_codim_two`; (⇐) `proposition1` with `IsBallConfiguration.locallyFinite`. `(rₙ/‖cₙ‖)^(3-2) = rₙ/(n+2)`.

@@ -10,12 +10,11 @@ theorem IsPsiRegularlyLocated.locallyFinite (h : IsBallConfiguration c r)
     LocallyFinite fun n ↦ closedBall (c n) (r n)
 ```
 
-For every `T ≥ 1`, `{n | ‖cₙ‖ ≤ T}` is finite: for these `n`, `‖cₙ‖ > rₙ = φ(‖cₙ‖) ≥ φ(T) =: t₀ > 0` (`IsBallConfiguration.lt_norm`), so the `‖cₙ‖` lie in the compact interval `[t₀, T]`, where `ψ ≥ q > 0` (finitely many steps of (ψ0)-type comparison); disjoint open balls of radii `≥ δq` have centres at distance `≥ 2δq`; `card_le_of_separated`.
+For every `T ≥ 1`, `{n | ‖cₙ‖ ≤ T}` is finite: for these `n`, `‖cₙ‖ > rₙ = φ(‖cₙ‖) ≥ φ(T) =: t₀ > 0` (`IsBallConfiguration.lt_norm`), so the `‖cₙ‖` lie in the compact interval `[t₀, T]`, where `ψ ≥ q > 0` (for `n ∈ ℕ` and `T/(3/2)^n ≤ t ≤ T`, `ψ t ≥ ψ T/C^n`: induction with `t' = min (3t/2) T`); disjoint open balls of radii `≥ δq` have centres at distance `≥ 2δq`; `card_le_of_separated`.
 Moreover `rₙ ≤ φ(1)` if `‖cₙ‖ ≥ 1`. So the balls that meet `closedBall 0 T` have `‖cₙ‖ ≤ max 1 (T + φ 1)`, finitely many.
 
 ```lean
-theorem integrableOn_iff_summable_dyadic (hd : 3 ≤ d) (hψm : Measurable ψ)
-    (hψ : ∀ t, 0 < t → 0 < ψ t)
+theorem integrableOn_iff_summable_dyadic (hψm : Measurable ψ) (hψ : ∀ t, 0 < t → 0 < ψ t)
     (hψC : ∃ C, ∀ y x, 0 < y → y < x → x < 2 * y → ψ y ≤ C * ψ x ∧ ψ x ≤ C * ψ y)
     (hφ : ∀ t, 0 < t → 0 < φ t) (hanti : AntitoneOn φ (Ioi 0)) :
     IntegrableOn (fun t ↦ t * φ t ^ (d - 2) / ψ t ^ d) (Ioi 1) ↔
@@ -39,12 +38,12 @@ By the previous lemma the right side is `∑ σ_k < ∞`. `I k = {n | 2^k ≤ �
 (⇐) `#I k ≤ (1 + 2^(k+1)/s_k)^d ≤ C₁(1 + (2^k/ψ_k)^d)` (`card_le_of_separated`, `x = 0`, `(a+b)^d ≤ 2^d(a^d+b^d)`). `rₙ ≤ φ(2^k)` for `n ∈ I k`. So `S_k := ∑_{n∈I k} (rₙ/‖cₙ‖)^κ ≤ C₁ φ(2^k)^κ 2^(-kκ) + C₁ φ(2^k)^κ 2^(2k)/ψ_k^d`. The first term is at most
 `C₁ φ(1)^κ 2^(-k)` (`κ ≥ 1`), summable; for `k ≥ 1` the second is `≤ 4C^{2d}C₁ σ_{k-1}` (`ψ_k ≥ ψ_{k-1}/C²`). The indices with `‖cₙ‖ < 1` are finitely many. So `∑ₙ (rₙ/‖cₙ‖)^κ < ∞`: Proposition 1.
 
-(⇒) Suppose `∑ σ_k = ∞`; we show that the balls are unavoidable. Let `η > 0` be small, depending on `C`, `R`, and call `k` *good* if `ψ_k ≤ η2^k`.
+(⇒) Suppose `∑ σ_k = ∞`; we show that the balls are unavoidable. We may assume `δ ≤ 1` (smaller balls are still disjoint). Let `η = min 1 (1/(8RC²))`, and call `k` *good* if `ψ_k ≤ η2^k`.
 * *Bad `k`*: `σ_k ≤ φ(1)^κ 4^k η^(-d) 2^(-kd) = φ(1)^κ η^(-d) 2^(-kκ)`, summable. So `∑_{good} σ_k = ∞`.
-* *Good `k`, lower count*: let `|p| = (3/2)2^k`. A point `x ∈ ball p (2^k/8)` has `2^k < ‖x‖ < 2^(k+1)`, so there is a centre with `|x - cₙ| < Rψ(‖x‖) ≤ RC²ψ_k =: t_k ≤ 2^k/8` if `η ≤ 1/(8RC²)`. Then `cₙ ∈ ball p (2^k/4)`, so `n ∈ I k`. Hence the balls `ball cₙ t_k`, `n ∈ I k`, cover `ball p (2^k/8)` and
+* *Good `k`, lower count*: let `|p| = (3/2)2^k`. A point `x ∈ ball p (2^k/8)` has `2^k < ‖x‖ < 2^(k+1)`, so there is a centre with `|x - cₙ| < Rψ(‖x‖) ≤ RC²ψ_k =: t_k ≤ 2^k/8`. Then `cₙ ∈ ball p (2^k/4)`, so `n ∈ I k`. Hence the balls `ball cₙ t_k`, `n ∈ I k`, cover `ball p (2^k/8)` and
   `#I k ≥ (2^k/(8t_k))^d = c₂(2^k/ψ_k)^d` (`le_card_of_cover`).
 * Take in `not_avoidableFrom_of_not_summable`: `lam = 1`; `I k` for good `k` and `∅` for bad `k`; `ρ k n = φ(2^(k+1)) =: φ_k ≤ rₙ`. For `ξ ∈ frontier A`, `‖ξ‖ ≤ 16·2^k`: `‖ξ-cₙ‖ ≥ rₙ ≥ φ_k`, and `sum_div_norm_sub_pow_le` with `τ = φ_k^κ`, `s = s_k`, `V = ⊤`, and `m` the least natural number with `18·2^k < 2^m s_k` (so
-  `2^m s_k ≤ 36·2^k`; `m ≥ 1` as `s_k ≤ 18·2^k` for good `k`) gives `u ξ ≤ 1 + φ_k^κ 4^d s_k^(-κ) 4^m ≤ 1 + φ_k^κ 4^d s_k^(-d) (36·2^k)² = 1 + C₃σ_k =: K_k`.
+  `2^m s_k ≤ 36·2^k`; `m ≥ 1` as `s_k ≤ 2^k` for good `k`) gives `u ξ ≤ 1 + φ_k^κ 4^d s_k^(-κ) 4^m ≤ 1 + φ_k^κ 4^d s_k^(-d) (36·2^k)² = 1 + C₃σ_k =: K_k`.
 * `S_k = ∑_{n∈I k} (φ_k/‖cₙ‖)^κ ≥ #I k · φ_k^κ 2^(-(k+1)κ) ≥ c₄ σ_k` for good `k`. So `S_k/K_k ≥ c₄σ_k/(1+C₃σ_k)`. If `∑ S_k/K_k < ∞`, then `σ_k/(1+C₃σ_k) → 0` along the good `k`, so `σ_k ≤ 1/C₃` for all but finitely many of them, there `σ_k ≤ 2·σ_k/(1+C₃σ_k)`, and `∑_{good} σ_k < ∞`, a contradiction.
 
 ```lean

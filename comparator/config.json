@@ -1,0 +1,35 @@
+{
+  "challenge_module": "UBChallenge",
+  "solution_module": "UBSolution",
+  "theorem_names": [
+    "UB.proposition1",
+    "UB.lemma1",
+    "UB.theorem1",
+    "UB.theorem1_hyperplane",
+    "UB.theorem1_codim_two",
+    "UB.avoidableFrom_codim_three",
+    "UB.beads_avoidableFrom_iff",
+    "UB.theorem2",
+    "UB.lemma2",
+    "UB.summable_iff_integrableOn",
+    "UB.avoidableFrom_iff_integrableOn_psi",
+    "UB.exists_unavoidable_small_solid_angle",
+    "UB.proposition2",
+    "UB.theorem3",
+    "UB.lemma3",
+    "UB.proposition3",
+    "UB.harmonicMeasure_closedBall",
+    "UB.harmonicMeasure_closedBall_two",
+    "UB.avoidableFrom_iff_exists_harmonic",
+    "UB.brownian_hitting_probability",
+    "UB.avoidableFrom_iff_brownian",
+    "UB.proposition1_brownian",
+    "UB.theorem1_brownian",
+    "UB.theorem2_brownian"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

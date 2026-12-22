@@ -36,6 +36,6 @@ the existence of Brownian motion (the theorems hold for every Brownian motion; M
 | M08 | `Examples` | Akeroyd's question, Proposition 2, Theorem 3 | M02, M03, M04, M06 |
 | M09 | `Addendum` | Lemma 3, Proposition 3 | M01 |
 | M10 | `Exhaustion` | Dirichlet problems, `ω` is harmonic with boundary values `1` | M01–M03 |
-| M11 | `Brownian`, `Main` | hitting probability; the theorems for Brownian motion | M10, M04, M06, M07 |
+| M11 | `BrownianIncrements`, `Brownian`, `Main` | hitting probability; the theorems for Brownian motion | M10, M04, M06, M07 |
 
 Every module can be implemented independently: use the statements of the others as black boxes.

@@ -31,8 +31,7 @@ theorem IsPsiRegularlyLocated.locallyFinite (h : IsBallConfiguration c r)
   sorry
 
 /-- The dyadic form of the integral `∫^∞ x φ(x)^(d-2) ψ(x)^(-d) dx`. -/
-theorem integrableOn_iff_summable_dyadic (hd : 3 ≤ d) (hψm : Measurable ψ)
-    (hψ : ∀ t, 0 < t → 0 < ψ t)
+theorem integrableOn_iff_summable_dyadic (hψm : Measurable ψ) (hψ : ∀ t, 0 < t → 0 < ψ t)
     (hψC : ∃ C, ∀ y x, 0 < y → y < x → x < 2 * y → ψ y ≤ C * ψ x ∧ ψ x ≤ C * ψ y)
     (hφ : ∀ t, 0 < t → 0 < φ t) (hanti : AntitoneOn φ (Ioi 0)) :
     IntegrableOn (fun t ↦ t * φ t ^ (d - 2) / ψ t ^ d) (Ioi 1) ↔

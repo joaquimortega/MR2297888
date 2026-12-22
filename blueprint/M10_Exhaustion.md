@@ -4,20 +4,20 @@ File `UnavoidableBalls/Exhaustion.lean`. Depends on: M01, M02, M03; Tau Ceti `PD
 
 ```lean
 theorem exists_dirichlet_solution (hd : 3 ≤ d) (I : Finset ι) (hr : ∀ n ∈ I, 0 < r n)
-    (hdisj : ∀ n ∈ I, ∀ m ∈ I, n ≠ m → Disjoint (closedBall (c n) (r n)) (closedBall (c m) (r m)))
     {R : ℝ} (hR : 0 < R) (hI : ∀ n ∈ I, closedBall (c n) (r n) ⊆ ball 0 R) :
     ∃ s : Space d → ℝ, Continuous s ∧ (∀ x, 0 ≤ s x) ∧ (∀ x, s x ≤ 1) ∧
       (∀ n ∈ I, ∀ x ∈ closedBall (c n) (r n), s x = 1) ∧ (∀ x ∉ ball 0 R, s x = 0) ∧
       HarmonicOnNhd s (ball 0 R \ ⋃ n ∈ I, closedBall (c n) (r n))
 ```
 
-`F = ⋃_{n∈I} closedBall cₙ rₙ` compact, `U = ball 0 R \ F` open and bounded. Boundary data `g = 1` on `F`, `0` off `ball 0 R`, continuous on `frontier U ⊆ F ∪ sphere 0 R` (disjoint closed sets). `TauCeti.exists_harmonicOnNhd_continuousOn_closure_eqOn_frontier_of_exterior_sphere`: exterior sphere condition: for `ξ ∈ frontier U` with `‖ξ‖ = R`,
-`y = 2ξ`: `|ξ-y| = R < |x-y|` for `x ∈ closedBall 0 R`, `x ≠ ξ` (`TauCeti.dist_lt_dist_pointReflection`). For `ξ ∈ F`: `ξ ∈ closedBall cₙ rₙ`, not interior, so `|ξ - cₙ| = rₙ`; take `y` the midpoint of `cₙ` and `ξ`: `closure U` avoids `ball cₙ rₙ`, and for `|x-cₙ| ≥ rₙ`, `x ≠ ξ`: `|x-y| > rₙ/2 = |ξ-y|`.
+`F = ⋃_{n∈I} closedBall cₙ rₙ` compact, `U = ball 0 R \ F` open and bounded. Boundary data `g = 1` on `F`, `0` off `ball 0 R`, continuous on `frontier U ⊆ F ∪ sphere 0 R` (disjoint closed sets). `TauCeti.exists_harmonicOnNhd_continuousOn_closure_eqOn_frontier_of_exterior_sphere`: the exterior sphere condition follows from the parallelogram law (`parallelogram_law_with_norm ℝ`):
+* `‖ξ‖ = R`, `y = (2:ℝ) • ξ`: for `‖x‖ ≤ R`, `x ≠ ξ`, `‖x-2ξ‖² = 2‖x-ξ‖² + 2R² - ‖x‖² ≥ R² + 2‖x-ξ‖² > R² = ‖ξ-2ξ‖²`;
+* `ξ ∈ F`: `ξ ∈ closedBall cₙ rₙ`, and `closure U` avoids `ball cₙ rₙ`, so `|ξ - cₙ| = rₙ`. Take `y = midpoint ℝ cₙ ξ`: for `‖x-cₙ‖ ≥ rₙ`, `x ≠ ξ`, `‖x-y‖² = ½‖x-cₙ‖² + ½‖x-ξ‖² - ¼rₙ² > ¼rₙ² = ‖ξ-y‖²`. The balls may overlap.
+
 Define `s` = solution on `closure U`, `1` on `F`, `0` off `ball 0 R`; it is continuous (closed sets `closure U`, `F`, `(ball 0 R)ᶜ` cover the space, and the values agree on the intersections). `0 ≤ s ≤ 1`: comparison with constants.
 
 ```lean
 theorem exists_exhaustion (hd : 3 ≤ d) (hr : ∀ n, 0 < r n)
-    (hdisj : ∀ n m, n ≠ m → Disjoint (closedBall (c n) (r n)) (closedBall (c m) (r m)))
     (hfin : LocallyFinite fun n ↦ closedBall (c n) (r n)) :
     ∃ (F : ℕ → Set (Space d)) (R : ℕ → ℝ) (s : ℕ → Space d → ℝ),
       (∀ j, IsClosed (F j) ∧ F j ⊆ ballUnion c r ∧ F j ⊆ ball 0 (R j) ∧ 0 < R j) ∧
@@ -35,7 +35,6 @@ For `j ∈ ℕ` let `I_j` be the finite set of `n` whose ball meets `closedBall 
 
 ```lean
 theorem harmonicOnNhd_harmonicMeasure (hd : 3 ≤ d) (hr : ∀ n, 0 < r n)
-    (hdisj : ∀ n m, n ≠ m → Disjoint (closedBall (c n) (r n)) (closedBall (c m) (r m)))
     (hfin : LocallyFinite fun n ↦ closedBall (c n) (r n)) :
     HarmonicOnNhd (harmonicMeasure univ (ballUnion c r)) (ballUnion c r)ᶜ
 ```
@@ -44,7 +43,6 @@ theorem harmonicOnNhd_harmonicMeasure (hd : 3 ≤ d) (hr : ∀ n, 0 < r n)
 
 ```lean
 theorem continuous_harmonicMeasure (hd : 3 ≤ d) (hr : ∀ n, 0 < r n)
-    (hdisj : ∀ n m, n ≠ m → Disjoint (closedBall (c n) (r n)) (closedBall (c m) (r m)))
     (hfin : LocallyFinite fun n ↦ closedBall (c n) (r n)) :
     Continuous (harmonicMeasure univ (ballUnion c r))
 ```
@@ -53,12 +51,10 @@ On `Ω`: harmonic. At `ξ ∈ A`: `ω ξ = 1`, `s_j ≤ ω ≤ 1` everywhere wit
 
 ```lean
 theorem avoidableFrom_iff_exists_harmonic (hd : 3 ≤ d) (hr : ∀ n, 0 < r n)
-    (hdisj : ∀ n m, n ≠ m → Disjoint (closedBall (c n) (r n)) (closedBall (c m) (r m)))
-    (hfin : LocallyFinite fun n ↦ closedBall (c n) (r n)) {p : Space d}
-    (hp : p ∉ ballUnion c r) :
+    (hfin : LocallyFinite fun n ↦ closedBall (c n) (r n)) {p : Space d} :
     AvoidableFrom (ballUnion c r) p ↔
       ∃ u : Space d → ℝ, Continuous u ∧ HarmonicOnNhd u (ballUnion c r)ᶜ ∧ (∀ x, 0 ≤ u x) ∧
         (∀ x, u x ≤ 1) ∧ (∀ x ∈ ballUnion c r, u x = 0) ∧ 0 < u p
 ```
 
-(⇒) `u = 1 - ω`. (⇐) Given `u`, for every upper function `v`: `1 - u ≤ v` on `Ω`? This needs the behaviour at infinity, so argue differently: `1 - u` is itself harmonic on `Ω`, `≥ 0`, continuous with value `1` on `A`: it is an upper function. So `ω p ≤ 1 - u p < 1`.
+If `p` is in a ball both sides are false. (⇒) `u = 1 - ω`. (⇐) Given `u`, the function `1 - u` is harmonic on `Ω`, `≥ 0`, continuous with value `1` on `A`: it is an upper function. So `ω p ≤ 1 - u p < 1`.

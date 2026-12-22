@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import UnavoidableBalls.Superharmonic
+import TauCeti.Analysis.InnerProductSpace.Harmonic.MeanValue.Basic
 import TauCeti.Analysis.PDE.Harnack.Basic
 import TauCeti.Analysis.PDE.PoissonIntegral.Ball
 

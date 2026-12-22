@@ -9,7 +9,7 @@ Record deviations in "Implementation notes" at the end of the module document; m
 Mechanics: work only in your own worktree and branch; build single modules with `scripts/lbuild UnavoidableBalls.Name` (memory-capped,
 waits for a free slot; never plain `lake build`, never `lake update/clean/cache`); never modify `.lake/packages`, `Defs.lean` or sibling
 projects. Scratch files in `scratch/` (gitignored). Stage files by name, commit often (a usage limit may interrupt you), do not push. Commit messages end with
-`Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>`.
+`Co-Authored-By: Claude Sonnet <noreply@anthropic.com>`.
 Final report: per declaration proved / not proved (why), statement problems, last build lines, check_statements output.
 
 Practical notes.
