@@ -69,3 +69,10 @@ theorem summable_iff_integrableOn (hd : 3 ≤ d) (h : IsBallConfiguration c r)
 ```
 
 (⇒) If the sum converges, the balls are avoidable by Proposition 1 (local finiteness from the separation) and the integral converges by Theorem 2. (⇐) The proof of (⇐) above shows directly that the integral bounds the sum: extract it as a private lemma.
+
+## Implementation notes
+
+* (ψ0) is the private lemma `exists_psi_le_mul`: one constant `C ≥ 1` with `ψ x ≤ C ψ t` and `ψ t ≤ C ψ x` for `x ≤ t ≤ 2x`. It is the square of the constant of this document, so the factors `C²` above are `C` in the code.
+* `integrableOn_iff_summable_dyadic` compares lower integrals (values in `[0, ∞]`) over the dyadic intervals, instead of using `integrableOn_iUnion_of_summable_integral_norm`: private lemmas `integrableOn_Ioi_one_iff`, `lintegral_dyadic_bounds`. The passage between `φ(2ᵏ)` and `φ(2^(k+1))` is `summable_dyadic_of_succ`, used also in (⇐).
+* (⇐) is `sum_shell_le` for one shell and `summable_of_summable_dyadic` for the series. (⇒) is split into `potential_shell_le`, `le_card_shell`, `le_sum_shell` and `dyadic_term_le`; `δ` is replaced by `min δ 1` and `η = min 1 (1/(8RC))`.
+* The last step of (⇒) is the general lemma `summable_of_summable_div_one_add_mul`: if `∑ tₖ/(1 + C tₖ)` converges, so does `∑ tₖ`.

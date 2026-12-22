@@ -21,8 +21,9 @@ that is harmonic near the starting point.
   over the super-level sets of the Gaussian density, at the radius `η / 2` (so that no limit of
   radii is needed). The constant is `C = 32 d² m₄`, with `m₄` the fourth moment of the standard
   Gaussian.
-* `pi_gaussianReal_eq_withDensity` is proved here, since the Tau Ceti module
-  `TauCeti.MeasureTheory.Measure.PiWithDensity` is not built in this project's package store.
+* `pi_gaussianReal_eq_withDensity` is proved here, since the Tau Ceti modules
+  `TauCeti.Probability.Distributions.Gaussian.Pi` and `TauCeti.MeasureTheory.Measure.PiWithDensity`,
+  which contain it and a more general fact, are not built in this project's package store.
 -/
 
 @[expose] public noncomputable section
@@ -34,10 +35,12 @@ namespace UB
 
 variable {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {B : ℝ≥0 → Ω → Space d}
 
+/-- The measure of a Brownian motion is a probability measure. -/
 theorem IsBrownianMotion.isProbabilityMeasure (hB : IsBrownianMotion B P) :
     IsProbabilityMeasure P :=
   hB.iIndepFun.isProbabilityMeasure
 
+/-- The position of a Brownian motion at a fixed time is almost everywhere measurable. -/
 theorem IsBrownianMotion.aemeasurable (hB : IsBrownianMotion B P) (t : ℝ≥0) :
     AEMeasurable (B t) P := by
   have h : AEMeasurable (fun ω i ↦ B t ω i) P :=
@@ -292,7 +295,6 @@ theorem exists_abs_integral_increment_sub_le (d : ℕ) :
       (∀ x, |f x| ≤ M) → 0 < η → HarmonicOnNhd f (ball y η) → ∀ s δ : ℝ≥0,
       |∫ ω, f (y + (B (s + δ) ω - B s ω)) ∂P - f y| ≤ C * M * δ ^ 2 / η ^ 4 := by
   set m : ℝ := ∫ x, x ^ 4 ∂gaussianReal 0 1 with hm
-  have : 0 ≤ m := integral_nonneg fun x ↦ Even.pow_nonneg (by decide) x
   refine ⟨32 * d ^ 2 * m, by positivity, ?_⟩
   intro Ω _ P B hB f M η y hf hfM hη hharm s δ
   have := hB.isProbabilityMeasure
@@ -369,7 +371,7 @@ theorem exists_abs_integral_increment_sub_le (d : ℕ) :
   field_simp
   ring
 
-/-- Brownian motion leaves every ball: `P(|x + B_t| < R) → 0` as `t → ∞`. -/
+/-- Brownian motion leaves every ball in probability: `P(|x + B_t| < R) → 0` as `t → ∞`. -/
 theorem IsBrownianMotion.tendsto_measure_ball (hd : d ≠ 0) (hB : IsBrownianMotion B P)
     (x : Space d) (R : ℝ) :
     Tendsto (fun t : ℝ≥0 ↦ P {ω | x + B t ω ∈ ball 0 R}) atTop (𝓝 0) := by

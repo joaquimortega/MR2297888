@@ -80,62 +80,45 @@ theorem le_harmonicMeasure_ball (hd : 3 ≤ d) (hA : IsClosed A) (I : Finset ι)
   refine le_harmonicMeasure hx fun v hv ↦ ?_
   set U := ball (0 : Space d) (16 * R) \ A
   set b := ∑ n ∈ I, (ρ n / (14 * R)) ^ (d - 2)
-  have hU : IsOpen U := isOpen_ball.sdiff hA
   have hcA : ∀ n ∈ I, c n ∈ interior A := fun n hn ↦
-    interior_maximal (ball_subset_closedBall.trans (hsub n hn)) isOpen_ball
-      (mem_ball_self (hρ n hn))
-  have hharm : HarmonicOnNhd (potential I c ρ) U :=
-    harmonicOnNhd_potential (by omega) I fun n hn h ↦ h.2 (interior_subset (hcA n hn))
-  set g : Space d → ℝ := fun y ↦ (potential I c ρ y - b) / K with hgdef
-  have hg : HarmonicOnNhd g U := by
-    have : g = K⁻¹ • (potential I c ρ - fun _ ↦ b) := by
+    interior_mono (hsub n hn) (ball_subset_interior_closedBall (mem_ball_self (hρ n hn)))
+  -- the potential is harmonic off the interior of `A`
+  have hharm : HarmonicOnNhd (fun y ↦ (potential I c ρ y - b) / K) (interior A)ᶜ := by
+    have : (fun y ↦ (potential I c ρ y - b) / K) = K⁻¹ • (potential I c ρ - fun _ ↦ b) := by
       funext y
-      simp [hgdef, div_eq_inv_mul]
+      simp [div_eq_inv_mul]
     rw [this]
-    exact fun y hy ↦ ((hharm y hy).sub (harmonicAt_const b)).const_smul
+    have hpot : HarmonicOnNhd (potential I c ρ) (interior A)ᶜ :=
+      harmonicOnNhd_potential (by omega) I fun n hn h ↦ h (hcA n hn)
+    exact fun y hy ↦ ((hpot y hy).sub (harmonicAt_const b)).const_smul
   have hb0 : 0 ≤ b := Finset.sum_nonneg fun n hn ↦
     pow_nonneg (div_nonneg (hρ n hn).le (by positivity)) _
-  have key : ∀ y ∈ U, g y ≤ v y := by
-    refine hv.superharmonicOn.le_of_frontier (by omega) hU
-      (isBounded_ball.subset sdiff_subset) hg fun z hz δ hδ ↦ ?_
-    have hzR : ‖z‖ ≤ 16 * R := by
+  refine hv.le_of_frontier (by omega) hA isOpen_ball isBounded_ball Subset.rfl
+    (hharm.mono fun y hy h ↦ hy.2 (interior_subset h)) (fun z hz hzA δ hδ ↦ ?_)
+    (fun z hz hzA δ hδ ↦ ?_) x hx
+  · have hzR : ‖z‖ ≤ 16 * R := by
       simpa using closure_ball_subset_closedBall (closure_mono sdiff_subset hz.1)
-    have hzA : z ∉ interior A := by
+    have hzi : z ∉ interior A := by
       have : z ∈ closure Aᶜ := closure_mono (show U ⊆ Aᶜ from fun _ hy ↦ hy.2) hz.1
       rwa [closure_compl] at this
-    have hcont : ContinuousAt (potential I c ρ) z :=
-      ((harmonicOnNhd_potential (U := {z}) (by omega) I fun n hn h ↦
-        hzA (mem_singleton_iff.1 h ▸ hcA n hn)) z rfl).1.continuousAt
-    have hcont' : ContinuousAt g z := (hcont.sub continuousAt_const).div_const K
-    by_cases hzmem : z ∈ A
-    · have hle : (potential I c ρ z - b) / K ≤ 1 := by
-        rw [div_le_one hK]
-        have := hu z ⟨subset_closure hzmem, hzA⟩ hzR
-        linarith
-      have h1 : ∀ᶠ y in 𝓝 z, g y < 1 + δ / 2 :=
-        hcont'.eventually_lt_const (show (potential I c ρ z - b) / K < _ by linarith)
-      filter_upwards [nhdsWithin_le_nhds h1, hv.boundary z hzmem (δ / 2) (half_pos hδ)]
-        with y hy1 hy2
-      linarith
-    · have hznorm : ‖z‖ = 16 * R := by
-        refine le_antisymm hzR (not_lt.1 fun hlt ↦ ?_)
-        rw [hU.frontier_eq] at hz
-        exact hz.2 ⟨mem_ball_zero_iff.2 hlt, hzmem⟩
-      have hle : potential I c ρ z ≤ b := by
-        refine Finset.sum_le_sum fun n hn ↦ ?_
-        have hdist : 14 * R ≤ ‖z - c n‖ := by
-          have h1 := norm_sub_norm_le z (c n)
-          have h2 := hc n hn
-          linarith
-        exact pow_le_pow_left₀ (div_nonneg (hρ n hn).le (norm_nonneg _))
-          (div_le_div_of_nonneg_left (hρ n hn).le (by positivity) hdist) _
-      have h1 : ∀ᶠ y in 𝓝 z, g y < δ :=
-        hcont'.eventually_lt_const (show (potential I c ρ z - b) / K < δ from
-          lt_of_le_of_lt (div_nonpos_of_nonpos_of_nonneg (by linarith) hK.le) hδ)
-      filter_upwards [nhdsWithin_le_nhds h1, self_mem_nhdsWithin] with y hy1 hy2
-      have := hv.nonneg y hy2
-      linarith
-  exact key x hx
+    have hle : (potential I c ρ z - b) / K ≤ 1 := by
+      rw [div_le_one hK]
+      linarith [hu z ⟨subset_closure hzA, hzi⟩ hzR]
+    filter_upwards [nhdsWithin_le_nhds ((hharm z hzi).1.continuousAt.eventually_lt_const
+      (lt_add_of_le_of_pos hle hδ))] with y hy
+    exact hy.le
+  · have hznorm : ‖z‖ = 16 * R := mem_sphere_zero_iff_norm.1 (frontier_ball_subset_sphere hz)
+    have hle : potential I c ρ z ≤ b := by
+      refine Finset.sum_le_sum fun n hn ↦ ?_
+      have hdist : 14 * R ≤ ‖z - c n‖ := by linarith [norm_sub_norm_le z (c n), hc n hn]
+      exact pow_le_pow_left₀ (div_nonneg (hρ n hn).le (norm_nonneg _))
+        (div_le_div_of_nonneg_left (hρ n hn).le (by positivity) hdist) _
+    have hlt : (potential I c ρ z - b) / K < δ :=
+      (div_nonpos_of_nonpos_of_nonneg (by linarith) hK.le).trans_lt hδ
+    filter_upwards [nhdsWithin_le_nhds ((hharm z fun h ↦ hzA
+      (interior_subset h)).1.continuousAt.eventually_lt_const hlt), self_mem_nhdsWithin]
+      with y hy hyU
+    linarith [hv.nonneg y hyU]
 
 /-- One step of the iteration (`P_{j+1} ≤ Q_j P_j`): let `v` be an upper function for the harmonic
 measure of `A` in `ℝᵈ \ A`. If `1 - v ≤ m` on `B(0, 16R)` and the harmonic measure of `A` in

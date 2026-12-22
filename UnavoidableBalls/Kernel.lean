@@ -15,7 +15,8 @@ import TauCeti.Analysis.InnerProductSpace.Harmonic.LogNorm
 # The functions `∑ (rₙ / |x - cₙ|)^(d-2)`
 
 These sums are harmonic away from the centres, also for infinitely many balls, and give upper
-functions for unions of balls. For one ball they are the harmonic measure (p. 224).
+functions for unions of balls (`UB.isSupersolution_tsum_div_norm_sub_pow`, with arbitrary weights).
+For one ball they are the harmonic measure (p. 224).
 
 ## Implementation notes
 
@@ -55,9 +56,10 @@ theorem harmonicOnNhd_div_norm_sub_pow (hd : 2 ≤ d) (a : Space d) (s : ℝ) :
   rw [heq]
   exact h
 
+/-- The finite sum `UB.potential` is harmonic off the centres. -/
 theorem harmonicOnNhd_potential (hd : 2 ≤ d) (I : Finset ι) (hU : ∀ n ∈ I, c n ∉ U) :
-    HarmonicOnNhd (potential I c ρ) U := by
-  exact HarmonicOnNhd.sum fun n hn ↦ (harmonicOnNhd_div_norm_sub_pow hd (c n) (ρ n)).mono
+    HarmonicOnNhd (potential I c ρ) U :=
+  HarmonicOnNhd.sum fun n hn ↦ (harmonicOnNhd_div_norm_sub_pow hd (c n) (ρ n)).mono
     fun x hx (h : x = c n) ↦ hU n hn (h ▸ hx)
 
 /-- Comparison of the terms at two points: `x` stays at distance at least `η` from the centre `a`,
@@ -126,31 +128,52 @@ theorem harmonicOnNhd_tsum_div_norm_sub_pow (hd : 2 ≤ d) (hU : IsOpen U) (hc :
       exact div_norm_sub_pow_le hη0 (hfar x hx n) (hnear x hx) (hp n) (hb n) _
   exact ⟨ball x₀ η, mem_nhdsWithin_of_mem_nhds (ball_mem_nhds _ hη0), hunif u hu⟩
 
+/-- **Upper functions from weighted sums of kernels.** Let the centres `cₙ` be interior points of
+the closed set `A`, `bₙ ≥ 0`, and let `∑ bₙ |x - cₙ|^(2-d)` converge at one point outside `A`. If at
+every point of `A`, other than the centres, some finite partial sum is at least `1`, then the sum
+is an upper function for the harmonic measure of `A`. -/
+theorem isSupersolution_tsum_div_norm_sub_pow (hd : 2 ≤ d) {A : Set (Space d)} (hA : IsClosed A)
+    (hc : ∀ n, c n ∈ interior A) (hb : ∀ n, 0 ≤ b n) (hp : p ∉ A)
+    (hs : Summable fun n ↦ b n / ‖p - c n‖ ^ (d - 2))
+    (h1 : ∀ ξ ∈ A, (∀ n, ξ ≠ c n) → ∃ I : Finset ι, 1 ≤ ∑ n ∈ I, b n / ‖ξ - c n‖ ^ (d - 2)) :
+    IsSupersolution univ A (fun x ↦ ∑' n, b n / ‖x - c n‖ ^ (d - 2)) := by
+  have hcA : ∀ n, c n ∉ Aᶜ := fun n h ↦ h (interior_subset (hc n))
+  have hpc : ∀ n, p ≠ c n := fun n h ↦ hp (h ▸ interior_subset (hc n))
+  have hb' : ∀ (x : Space d) n, 0 ≤ b n / ‖x - c n‖ ^ (d - 2) := fun x n ↦
+    div_nonneg (hb n) (pow_nonneg (norm_nonneg _) _)
+  refine ⟨?_, fun x _ ↦ tsum_nonneg (hb' x), fun ξ hξ δ hδ ↦ ?_⟩ <;> rw [← compl_eq_univ_sdiff]
+  · exact (harmonicOnNhd_tsum_div_norm_sub_pow hd hA.isOpen_compl hcA hb hpc hs).superharmonicOn
+  by_cases hcen : ∃ n, ξ = c n
+  · -- the centres are interior points of `A`
+    obtain ⟨n, rfl⟩ := hcen
+    filter_upwards [nhdsWithin_le_nhds (mem_interior_iff_mem_nhds.1 (hc n)), self_mem_nhdsWithin]
+      with x hx hx'
+    exact absurd hx hx'
+  rw [not_exists] at hcen
+  obtain ⟨I, hI⟩ := h1 ξ hξ hcen
+  have hcont : ContinuousAt (fun x ↦ ∑ n ∈ I, b n / ‖x - c n‖ ^ (d - 2)) ξ :=
+    tendsto_finsetSum _ fun n _ ↦ ContinuousAt.div continuousAt_const (by fun_prop)
+      (pow_ne_zero _ (norm_ne_zero_iff.2 (sub_ne_zero.2 (hcen n))))
+  filter_upwards [nhdsWithin_le_nhds (hcont.eventually_const_lt
+    (show 1 - δ < ∑ n ∈ I, b n / ‖ξ - c n‖ ^ (d - 2) by linarith)), self_mem_nhdsWithin]
+    with x hx hxA
+  exact hx.le.trans ((summable_div_norm_sub_pow hA.isOpen_compl hcA hb hpc hs hxA).sum_le_tsum I
+    fun n _ ↦ hb' x n)
+
 /-- Comparison in the annulus `s < |y - a| < T`: a harmonic function that is at most `1` outside the
 ball of radius `s` and vanishes on the sphere of radius `T` lies below every upper function. -/
 private lemma le_of_annulus (hd : d ≠ 0) {s T : ℝ} {h v : Space d → ℝ}
     (hv : IsSupersolution univ (closedBall a s) v) (hh : HarmonicOnNhd h (closedBall a s)ᶜ)
     (h1 : ∀ y ∉ closedBall a s, h y ≤ 1) (h0 : ∀ y, ‖y - a‖ = T → h y = 0)
     (hx : x ∈ ball a T \ closedBall a s) : h x ≤ v x := by
-  set V := ball a T \ closedBall a s
-  have hVo : IsOpen V := isOpen_ball.sdiff isClosed_closedBall
-  have hVsub : V ⊆ univ \ closedBall a s := sdiff_subset_sdiff_left (subset_univ _)
-  refine (hv.superharmonicOn.mono hVsub).le_of_frontier hd hVo (isBounded_ball.subset sdiff_subset)
-    (hh.mono fun y hy ↦ hy.2) (fun z hz δ hδ ↦ ?_) x hx
-  rw [hVo.frontier_eq] at hz
-  by_cases hzA : z ∈ closedBall a s
-  · filter_upwards [(hv.boundary z hzA δ hδ).filter_mono (nhdsWithin_mono z hVsub),
-      self_mem_nhdsWithin] with y hy hyV
-    linarith [h1 y hyV.2]
-  have hzT : ‖z - a‖ = T := by
-    have h2 : z ∈ closedBall a T :=
-      closure_minimal (sdiff_subset.trans ball_subset_closedBall) isClosed_closedBall hz.1
-    rw [← dist_eq_norm]
-    exact le_antisymm h2 (not_lt.1 fun h ↦ hz.2 ⟨h, hzA⟩)
-  have hcont : ContinuousAt h z := (hh z hzA).1.continuousAt
-  have hev : ∀ᶠ y in 𝓝 z, h y < δ := hcont.eventually (gt_mem_nhds (by rwa [h0 z hzT]))
-  filter_upwards [mem_nhdsWithin_of_mem_nhds hev, self_mem_nhdsWithin] with y hy hyV
-  linarith [hv.nonneg y (hVsub hyV)]
+  refine hv.le_of_frontier hd isClosed_closedBall isOpen_ball isBounded_ball (subset_univ _)
+    (hh.mono fun y hy ↦ hy.2) (fun z _ _ δ hδ ↦ ?_) (fun z hz hzA δ hδ ↦ ?_) x hx
+  · filter_upwards [self_mem_nhdsWithin] with y hy
+    linarith [h1 y hy.2]
+  · have hz0 : h z = 0 := h0 z (mem_sphere_iff_norm.1 (frontier_ball_subset_sphere hz))
+    filter_upwards [nhdsWithin_le_nhds ((hh z hzA).1.continuousAt.eventually_lt_const
+      (show h z < δ by rwa [hz0])), self_mem_nhdsWithin] with y hy hyV
+    linarith [hv.nonneg y ⟨mem_univ _, hyV.2⟩]
 
 /-- For `d ≥ 3` the harmonic measure of the sphere `S(a, s)` at `x` in `ℝᵈ \ B(a, s)` is
 `(s / |x - a|)^(d-2)` (p. 224). -/
@@ -165,21 +188,14 @@ theorem harmonicMeasure_closedBall (hd : 3 ≤ d) {s : ℝ} (hs : 0 < s) (hx : x
       fun y hy (h : y = a) ↦ hy (h ▸ mem_closedBall_self hs.le)
   have hxA : x ∈ univ \ closedBall a s := ⟨mem_univ _, hx⟩
   have hsup : IsSupersolution univ (closedBall a s) fun y ↦ (s / ‖y - a‖) ^ (d - 2) := by
-    refine ⟨(hharm.mono fun y (hy : y ∈ univ \ closedBall a s) ↦ hy.2).superharmonicOn,
-      fun y _ ↦ pow_nonneg (div_nonneg hs.le (norm_nonneg _)) _, fun ξ hξ δ hδ ↦ ?_⟩
-    by_cases hξa : ξ = a
-    · subst hξa
-      filter_upwards [mem_nhdsWithin_of_mem_nhds (closedBall_mem_nhds ξ hs),
-        self_mem_nhdsWithin] with y h1 h2
-      exact absurd h1 h2.2
-    have hpos : 0 < ‖ξ - a‖ := norm_pos_iff.2 (sub_ne_zero.2 hξa)
-    have hcont : ContinuousAt (fun y : Space d ↦ (s / ‖y - a‖) ^ (d - 2)) ξ :=
-      (continuousAt_const.div (continuous_sub_right a).norm.continuousAt hpos.ne').pow _
-    have h1 : 1 ≤ (s / ‖ξ - a‖) ^ (d - 2) := by
-      rw [mem_closedBall, dist_eq_norm] at hξ
-      exact one_le_pow₀ ((one_le_div hpos).2 hξ)
-    refine mem_nhdsWithin_of_mem_nhds ?_
-    exact hcont.eventually (le_mem_nhds (by linarith))
+    have h := isSupersolution_tsum_div_norm_sub_pow (d := d) (c := fun _ : Unit ↦ a)
+      (b := fun _ ↦ s ^ (d - 2)) (by omega) isClosed_closedBall
+      (fun _ ↦ ball_subset_interior_closedBall (mem_ball_self hs)) (fun _ ↦ by positivity) hx
+      Summable.of_finite fun ξ hξ hne ↦ ⟨Finset.univ, ?_⟩
+    · simpa only [tsum_fintype, Finset.univ_unique, Finset.sum_singleton, ← div_pow] using h
+    · rw [Finset.univ_unique, Finset.sum_singleton, ← div_pow]
+      exact one_le_pow₀ ((one_le_div (norm_pos_iff.2 (sub_ne_zero.2 (hne ())))).2
+        (mem_closedBall_iff_norm.1 hξ))
   refine le_antisymm (harmonicMeasure_le hsup hxA) (le_harmonicMeasure hxA fun v hv ↦ ?_)
   have hlim : Tendsto (fun T : ℝ ↦ (s / ‖x - a‖) ^ (d - 2) - (s / T) ^ (d - 2)) atTop
       (𝓝 ((s / ‖x - a‖) ^ (d - 2) - 0 ^ (d - 2))) :=
@@ -189,7 +205,7 @@ theorem harmonicMeasure_closedBall (hd : 3 ≤ d) {s : ℝ} (hs : 0 < s) (hx : x
   filter_upwards [eventually_gt_atTop ‖x - a‖] with T hT
   have hsT : s < T := hxa.trans hT
   refine le_of_annulus (h := fun y ↦ (s / ‖y - a‖) ^ (d - 2) - (s / T) ^ (d - 2)) (by omega)
-    hv (hharm.sub (harmonicOnNhd_const _)) (fun y hy ↦ ?_) 
+    hv (hharm.sub (harmonicOnNhd_const _)) (fun y hy ↦ ?_)
     (fun y (hy : ‖y - a‖ = T) ↦ by rw [hy, sub_self])
     ⟨by rwa [mem_ball, dist_eq_norm], hx⟩
   have h1 : (s / ‖y - a‖) ^ (d - 2) ≤ 1 :=

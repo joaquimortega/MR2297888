@@ -53,3 +53,10 @@ theorem harmonicMeasure_closedBall_two {a x : Space 2} {s : ℝ} (hs : 0 < s) :
 
 If `x ∈ A`, trivial. Otherwise `≤ 1` is general, and for an upper function `v` and `T > ‖x-a‖` compare `h y = 1 - log(‖y-a‖/s)/log(T/s)` with `v` on `ball a T \ A`: `h` is harmonic
 (`TauCeti.Analysis.InnerProductSpace.Harmonic.LogNorm`, in dimension 2), `h ≤ 1` on `Aᶜ`, `h = 0` on `‖y-a‖ = T`. So `v x ≥ 1 - log(‖x-a‖/s)/log(T/s) → 1` as `T → ∞`.
+
+## Implementation notes
+
+* `isSupersolution_tsum_div_norm_sub_pow` was added: a sum `∑ bₙ |x - cₙ|^(2-d)` with nonnegative weights is an upper function of `A` if the centres are interior to `A` and at every other point of `A` some finite partial sum is at least `1`.
+  It gives the upper bound in `harmonicMeasure_closedBall` (one centre), `isSupersolution_tsum` (M04) and `harmonicMeasure_clusters_le` (M08).
+* The two lower bounds (`d ≥ 3` and `d = 2`) use one private comparison in the annulus, `le_of_annulus`, which is a case of `IsSupersolution.le_of_frontier` (M01).
+* `summable_div_norm_sub_pow` and the local uniform convergence use one private termwise estimate, `div_norm_sub_pow_le`; the uniform convergence is checked on the balls `ball x₀ η`, directly from the definition.

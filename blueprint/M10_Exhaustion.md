@@ -58,3 +58,10 @@ theorem avoidableFrom_iff_exists_harmonic (hd : 3 ≤ d) (hr : ∀ n, 0 < r n)
 ```
 
 If `p` is in a ball both sides are false. (⇒) `u = 1 - ω`. (⇐) Given `u`, the function `1 - u` is harmonic on `Ω`, `≥ 0`, continuous with value `1` on `A`: it is an upper function. So `ω p ≤ 1 - u p < 1`.
+
+## Implementation notes
+
+* The boundary data is a Urysohn function `g` on `ℝᵈ` (`1` on the balls, `0` outside `ball 0 R`), and `s` is the solution on `U` and `g` elsewhere; so the closed sets need not be glued. The two geometric facts of the exterior sphere condition are the private lemmas `dist_midpoint_lt` and `dist_two_smul_lt`.
+* The radii are given by a formula, `R_j = j + 1 + ∑_{n ∈ I_j} (‖cₙ‖ + rₙ)`, which is monotone in `j`; no recursion.
+* The construction is the private structure `IsExhaustion`, with the lemmas `monotone` (1), `harmonicOnNhd_iSup` (2), `iSup_eq` (3–5) and `tendsto`; `exists_exhaustion`, `harmonicOnNhd_harmonicMeasure` and `continuous_harmonicMeasure` are deduced from them.
+  The statement of `exists_exhaustion` does not say that the sets increase, nor that they exhaust the balls.

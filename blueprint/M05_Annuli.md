@@ -55,3 +55,9 @@ Let `R_k = lam 2^k`, `S_k = ∑_{n∈I k} (ρ k n/‖cₙ‖)^κ ≥ 0`, `δ_k =
    ```
 4. *Iteration*. Let `v` be an upper function, and suppose `A` avoidable; choose `v` with `v 0 < 1` (`exists_isSupersolution_lt`). For fixed `J`, descending induction (or induction on `N` with `J = j+N`) shows, for `x ∈ closedBall 0 R_{i+4j} \ A`: `1 - v x ≤ ∏_{l=j}^{J-1} (1 - δ_{i+4l})`. For `j = J` the product is `1` and `v ≥ 0`. Step: `R_{i+4(j+1)} = 16 R_{i+4j}` and `one_sub_le_of_annulus` with `m` the product for `j+1`.
    So `1 - v 0 ≤ ∏_{l<J} (1 - δ_{i+4l}) ≤ exp(-∑_{l<J} δ_{i+4l}) → 0` (`Real.one_sub_le_exp_neg`; `not_summable_iff_tendsto_nat_atTop_of_nonneg`). Hence `v 0 ≥ 1`, a contradiction.
+
+## Implementation notes
+
+* The bound in step 1 is a separate public lemma, `half_pow_mul_sum_le_potential_sub`, used also in the proof of Lemma 1 (M06).
+* `le_harmonicMeasure_ball` uses `IsSupersolution.le_of_frontier` (M01) for the comparison.
+* Step 4 is an induction on the number `N` of factors, for all `j` at the same time.

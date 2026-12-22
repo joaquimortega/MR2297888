@@ -1,6 +1,6 @@
 # M08 Examples — Akeroyd's question, Proposition 2, Theorem 3
 
-File `UnavoidableBalls/Examples.lean`. Depends on: M02, M03, M04 (style of `isSupersolution_tsum`), M06 (`theorem1`). `κ = d-2`.
+Files `UnavoidableBalls/ExamplesLattice.lean`, `Examples.lean`. Depends on: M02, M03, M04, M06 (`theorem1`). `κ = d-2`.
 
 ```lean
 theorem exists_unavoidable_small_solid_angle (hd : 3 ≤ d) {η : ℝ} (hη : 0 < η) :
@@ -65,8 +65,10 @@ theorem proposition2 :
 
 All four statements are proved. No statement problem found; every hypothesis is used.
 
-* Files: the private-style helpers on lattice points, sigma-type clusters and cubes are in `UnavoidableBalls/ExamplesLattice.lean` (public, since they are used from
-  `Examples.lean`): `lat`, `lattice_config`, `summable_norm_lat_rpow`, `not_summable_sigma`, `exists_cluster_sizes`, `cube_lower_bound`, `exists_far_cubes`.
+* Files: the auxiliary results on lattice points, sigma-type clusters and cubes are in `UnavoidableBalls/ExamplesLattice.lean` (public, since they are used from
+  `Examples.lean`): `latticePoint`, `isBallConfiguration_latticePoint`, `isSeparated_latticePoint`, `summable_norm_latticePoint_rpow`, `not_summable_sigma`, `exists_cluster_sizes`, `cubePoint`, `le_sum_one_div_norm_sub_cubePoint`,
+  `not_summable_one_div_norm_farLattice_pow`, `infinite_farLattice`. That the clusters are disjoint is `eq_of_add_eq_add_of_lt`, for Proposition 2 and Theorem 3.
+* `harmonicMeasure_clusters_le` is a case of `isSupersolution_tsum_div_norm_sub_pow` (M02), with one cluster as the finite partial sum.
 * Akeroyd: convergence comes from `ZLattice.summable_norm_rpow` on the span of the standard basis, and the small tail from `tendsto_tsum_compl_atTop_zero`; no dyadic shells.
   Divergence uses, instead of shells, the disjoint cubes `2^(k+K) ≤ z_i < 2^(k+K) + 2^k`, `K = ⌈m₀⌉`: each contributes at least `(d 2^(K+1))^(-d)` to `∑ ‖z‖^(-d)`.
   So `le_card_of_cover` and `card_le_of_separated` are not needed.

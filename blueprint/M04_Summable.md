@@ -36,3 +36,9 @@ theorem proposition1 (hd : 3 ≤ d) (h : IsBallConfiguration c r)
 ```
 
 `isClosed_ballUnion`, `isPreconnected_compl_ballUnion`, `zero_notMem_ballUnion`, then the general form.
+
+## Implementation notes
+
+* `isSupersolution_tsum` is a case of `isSupersolution_tsum_div_norm_sub_pow` (M02), with one ball as the finite partial sum.
+* Step 2 is split into two general lemmas: `superharmonicOn_div_max_norm_sub_pow` (the truncated kernel is superharmonic on `ℝᵈ`) and `exists_mem_sphere_forall_sum_le` (M01; the compactness argument). They are applied to the kernels with index in the complement of `F`, a subtype.
+* Steps 2 and 3 are interchanged: the radius `T'` is chosen first, then `x₀` on that sphere.

@@ -69,3 +69,9 @@ theorem beads_avoidableFrom_iff {r : ℕ → ℝ} (hr : ∀ n, 0 < r n)
 
 `d = 3`, `κ = 1`, `cₙ = (n+2) e₀`, `‖cₙ‖ = n+2`, `|cₙ - cₘ| = |n-m| ≥ 1`: `ε = 1/2`. `V` is the line spanned by `e₀` (`(ℝ ∙ e₀).toAffineSubspace`), of dimension `1 = d-2` (`finrank_span_singleton`). `rₙ log(n+2) ≤ M` (`log(n+2) > 0`). The origin is not in the balls: `rₙ < n+2` for all `n`,
 because the balls are disjoint: `rₙ + r_{n+1} ≤ 1` (`disjoint_closedBall_closedBall_iff`), so `rₙ < 1`. (⇒) `theorem1_codim_two`; (⇐) `proposition1` with `IsBallConfiguration.locallyFinite`. `(rₙ/‖cₙ‖)^(3-2) = rₙ/(n+2)`.
+
+## Implementation notes
+
+* The general form is the private theorem `summable_of_shell_bound`. Its hypothesis is a bound `τ j` for `rₙ^(d-2)` on the shell `j` (for `j ≥ k₀`) together with a bound for `τ j` times the geometric sum of `sum_div_norm_sub_pow_le_geom`; the bound of the potentials on the frontier is proved inside,
+  once for the three theorems. The shells and the passage from their sums to the series are `shell` and `summable_of_summable_shell` (M03).
+* `M` is replaced by `max M 0`, so that an empty family needs no separate treatment.

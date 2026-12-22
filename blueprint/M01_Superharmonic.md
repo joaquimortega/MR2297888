@@ -132,3 +132,10 @@ theorem exists_harmonicMeasure_lt (hU : IsOpen (D \ A)) (hp : p ∈ D \ A)
 Write `ω` for `harmonicMeasure D A` and `m = sInf (ω '' (D \ A)) ∈ [0, 1)`. If the claim fails, `ω ≥ η` on `D \ A`, so `m ≥ η > 0`. For every upper function `v`, `v ≥ ω ≥ m` on `D \ A`, so
 `(v - m)/(1 - m)` is an upper function: superharmonic (`add_const`, `const_mul` with `1/(1-m) > 0`), nonnegative, and at `ξ ∈ A`: `v ≥ 1 - δ(1-m)` near `ξ` gives `(v-m)/(1-m) ≥ 1 - δ`.
 Hence `(v x - m)/(1 - m) ≥ ω x`, that is `v x ≥ m + (1-m) ω x`, for every `v`; with `le_harmonicMeasure`, `ω x ≥ m + (1 - m) ω x`, so `m (ω x - 1) ≥ 0` and `ω x ≥ 1` for all `x ∈ D \ A`. This contradicts `ω p < 1`.
+
+## Implementation notes
+
+* Order of the declarations: `SuperharmonicOn.sum` comes after `add`, `superharmonicOn_const` before both, and `harmonicMeasure_le` before `harmonicMeasure_le_one`.
+* Three general lemmas were added in the quality pass, since M02, M04, M05, M09 and M10 had their own versions: `SuperharmonicOn.le_of_frontier_of_continuousWithinAt` (comparison for functions continuous up to the boundary),
+  `IsSupersolution.le_of_frontier` (comparison of a harmonic function on `W \ A` with an upper function, `W` open and bounded) and `exists_mem_sphere_forall_sum_le` (step 2 of the proof of Proposition 1 in M04, for any series of nonnegative superharmonic functions).
+* `exists_lift`: the continuity of the modification follows `continuousOn_ballLift` of Tau Ceti; items 2 and 4 use one description (`hbdry`) of the boundary behaviour of `H`. In section 5 the set `Ω \ G` is shown to be open and `IsPreconnected.subset_left_of_subset_union` is applied to `G` and `Ω \ G`, as planned.

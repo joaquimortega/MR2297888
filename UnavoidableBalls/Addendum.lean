@@ -36,25 +36,137 @@ variable {d : ℕ} {A B : Set (Space d)} {p q x : Space d}
 
 /-- A function harmonic in a ball, continuous on the closed ball and with boundary values in
 `[0, b]` takes its values in `[0, b]`. -/
-private lemma mem_Icc_of_harmonicOnNhd_ball (hd : d ≠ 0) {R b : ℝ} (hR : R ≠ 0)
+private lemma mem_Icc_of_harmonicOnNhd_ball (hd : d ≠ 0) {R b : ℝ}
     {H : Space d → ℝ} (hH : HarmonicOnNhd H (ball 0 R)) (hHc : ContinuousOn H (closedBall 0 R))
     (hbd : ∀ z ∈ sphere (0 : Space d) R, H z ∈ Icc 0 b) : ∀ x ∈ ball 0 R, H x ∈ Icc 0 b := by
-  have hlim : ∀ z ∈ frontier (ball (0 : Space d) R), Tendsto H (𝓝[ball 0 R] z) (𝓝 (H z)) := by
+  have hlim : ∀ z ∈ frontier (ball (0 : Space d) R), ContinuousWithinAt H (ball 0 R) z :=
+    fun z hz ↦ (hHc z (sphere_subset_closedBall (frontier_ball_subset_sphere hz))).mono
+      ball_subset_closedBall
+  exact fun x hx ↦
+    ⟨hH.superharmonicOn.le_of_frontier_of_continuousWithinAt (h := fun _ ↦ 0) hd isOpen_ball
+        isBounded_ball (harmonicOnNhd_const 0) (fun _ _ ↦ continuousWithinAt_const) hlim
+        (fun z hz ↦ (hbd z (frontier_ball_subset_sphere hz)).1) x hx,
+      (superharmonicOn_const b _).le_of_frontier_of_continuousWithinAt hd isOpen_ball
+        isBounded_ball hH hlim (fun _ _ ↦ continuousWithinAt_const)
+        (fun z hz ↦ (hbd z (frontier_ball_subset_sphere hz)).2) x hx⟩
+
+/-- For an upper function `v` and `t < 1`, the points of `A` and the points at which `v > t` form
+an open set. -/
+private lemma isOpen_setOf_mem_or_lt {v : Space d → ℝ} (hA : IsClosed A)
+    (hv : IsSupersolution univ A v) {t : ℝ} (ht : t < 1) : IsOpen {x | x ∈ A ∨ t < v x} := by
+  have hU : IsOpen (univ \ A) := isOpen_univ.sdiff hA
+  refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
+  by_cases hxA : x ∈ A
+  · filter_upwards [eventually_nhdsWithin_iff.1
+      (hv.boundary x hxA ((1 - t) / 2) (by linarith))] with y hy
+    by_cases hyA : y ∈ A
+    · exact Or.inl hyA
+    · exact Or.inr (by linarith [hy ⟨trivial, hyA⟩])
+  · filter_upwards [(hv.continuousAt hU ⟨trivial, hxA⟩).eventually_const_lt
+      (hx.resolve_left hxA)] with y hy
+    exact Or.inr hy
+
+/-- The constant of Harnack's inequality in `measureReal_le_of_isCompact` tends to `1`. -/
+private lemma tendsto_harnack_ratio (a : ℝ) (d : ℕ) :
+    Tendsto (fun R : ℝ ↦ ((R - a - 1) / (R - 2 * a - 1)) ^ d) atTop (𝓝 1) := by
+  have hden : Tendsto (fun R : ℝ ↦ R - 2 * a - 1) atTop atTop := by
+    simp only [sub_eq_add_neg]
+    exact tendsto_atTop_add_const_right _ _ (tendsto_atTop_add_const_right _ _ tendsto_id)
+  have h1 : Tendsto (fun R : ℝ ↦ 1 + a / (R - 2 * a - 1)) atTop (𝓝 (1 + 0)) :=
+    tendsto_const_nhds.add (tendsto_const_nhds.div_atTop hden)
+  rw [add_zero] at h1
+  have h2 : Tendsto (fun R : ℝ ↦ (R - a - 1) / (R - 2 * a - 1)) atTop (𝓝 1) := by
+    refine h1.congr' ?_
+    filter_upwards [hden.eventually_gt_atTop 0] with R hR
+    rw [eq_div_iff hR.ne', add_mul, div_mul_cancel₀ _ hR.ne']
+    ring
+  simpa using h2.pow d
+
+/-- If an upper function `v` for `A` is less than `1 / 32` at `q`, then a compact set of directions
+`θ` with `R θ ∈ A` or `v(R θ) > 1 / 4` has small measure. The proof compares `v` with the harmonic
+function in `B(0, R)` whose boundary values are `1 / 4` at the points `R θ`. -/
+private lemma measureReal_le_of_isCompact (hd : d ≠ 0) (hA : IsClosed A) {v : Space d → ℝ}
+    (hv : IsSupersolution univ A v) (hq : q ∉ A) (hvq : v q < 1 / 32) {R : ℝ}
+    (hRq : 2 * ‖q‖ + 1 < R) {k : Set (sphere (0 : Space d) 1)} (hk : IsCompact k)
+    (hkv : ∀ θ ∈ k, R • (θ : Space d) ∈ A ∨ 1 / 4 < v (R • (θ : Space d))) :
+    (volume : Measure (Space d)).toSphere.real k ≤ ((R - ‖q‖ - 1) / (R - 2 * ‖q‖ - 1)) ^ d *
+      (volume : Measure (Space d)).toSphere.real univ / 8 := by
+  have hq0 := norm_nonneg q
+  have hR0 : 0 < R := by linarith
+  have hU : IsOpen (univ \ A) := isOpen_univ.sdiff hA
+  set W : Set (Space d) := {x | x ∈ A ∨ 1 / 4 < v x}
+  have hW : IsOpen W := isOpen_setOf_mem_or_lt hA hv (by norm_num)
+  set φ : sphere (0 : Space d) 1 → Space d := fun θ ↦ R • (θ : Space d) with hφdef
+  have hφ : Continuous φ := continuous_subtypeVal.const_smul R
+  have hφs : ∀ θ, φ θ ∈ sphere (0 : Space d) R := fun θ ↦ by
+    simp [hφdef, norm_smul, abs_of_pos hR0]
+  set μ := (volume : Measure (Space d)).toSphere
+  -- the harmonic function with boundary values `g / 4`
+  obtain ⟨g, hg0, hg1, hg01⟩ := exists_continuous_zero_one_of_isClosed
+    (isClosed_sphere.inter hW.isClosed_compl) (hk.image hφ).isClosed
+    (show Disjoint (sphere (0 : Space d) R ∩ Wᶜ) (φ '' k) by
+      refine Set.disjoint_left.2 fun z hz ↦ ?_
+      rintro ⟨θ, hθ, rfl⟩
+      exact hz.2 (hkv θ hθ))
+  obtain ⟨H, hH, hHc, hHg⟩ :=
+    TauCeti.exists_harmonicOnNhd_ball_continuousOn_closedBall_eqOn_sphere (c := (0 : Space d))
+      (r := R) (g := fun x ↦ g x / 4) (g.continuous.div_const 4).continuousOn
+  have hHbd : ∀ z ∈ sphere (0 : Space d) R, H z ∈ Icc 0 (1 / 4) := by
     intro z hz
-    rw [frontier_ball 0 hR] at hz
-    exact (hHc z (sphere_subset_closedBall hz)).mono ball_subset_closedBall
-  intro x hx
-  constructor
-  · refine SuperharmonicOn.le_of_frontier (h := fun _ ↦ 0) hd isOpen_ball isBounded_ball
-      hH.superharmonicOn (harmonicOnNhd_const 0) (fun z hz δ hδ ↦ ?_) x hx
-    have h0 := (hbd z (by rwa [frontier_ball 0 hR] at hz)).1
-    filter_upwards [(hlim z hz).eventually_const_lt (show -δ < H z by linarith)] with y hy
-    linarith
-  · refine SuperharmonicOn.le_of_frontier (v := fun _ ↦ b) hd isOpen_ball isBounded_ball
-      (harmonicOnNhd_const b).superharmonicOn hH (fun z hz δ hδ ↦ ?_) x hx
-    have hb := (hbd z (by rwa [frontier_ball 0 hR] at hz)).2
-    filter_upwards [(hlim z hz).eventually_lt_const (show H z < b + δ by linarith)] with y hy
-    exact hy.le
+    rw [hHg hz]
+    have h := hg01 z
+    exact ⟨by linarith [h.1], by linarith [h.2]⟩
+  have hHball := mem_Icc_of_harmonicOnNhd_ball hd hH hHc hHbd
+  -- `H ≤ v` outside `A`
+  have hHv : ∀ x ∈ ball 0 R \ A, H x ≤ v x := by
+    refine hv.le_of_frontier hd hA isOpen_ball isBounded_ball (subset_univ _)
+      (hH.mono sdiff_subset) (fun z _ _ δ hδ ↦ ?_) fun z hz hzA δ hδ ↦ ?_
+    · filter_upwards [self_mem_nhdsWithin] with y hy
+      linarith [(hHball y hy.1).2]
+    · have hzs := frontier_ball_subset_sphere hz
+      have hzv : H z ≤ v z := by
+        by_cases hzW : z ∈ W
+        · exact (hHbd z hzs).2.trans (hzW.resolve_left hzA).le
+        · rw [hHg hzs]
+          change g z / 4 ≤ v z
+          rw [hg0 ⟨hzs, hzW⟩, Pi.zero_apply, zero_div]
+          exact hv.nonneg z ⟨trivial, hzA⟩
+      have hlim := ((hHc z (sphere_subset_closedBall hzs)).mono
+        ((sdiff_subset (t := A)).trans ball_subset_closedBall)).sub
+          (hv.continuousAt hU ⟨trivial, hzA⟩).continuousWithinAt
+      filter_upwards [hlim.eventually_lt_const (show H z - v z < δ by linarith)] with y hy
+      exact (sub_lt_iff_lt_add'.1 hy).le
+  -- Harnack's inequality
+  have hH0 : H 0 ≤ ((R - ‖q‖ - 1) / (R - 2 * ‖q‖ - 1)) ^ d * (1 / 32) := by
+    have hsub : closedBall q (R - ‖q‖ - 1) ⊆ ball (0 : Space d) R := by
+      refine closedBall_subset_ball' ?_
+      rw [dist_zero_right]
+      linarith
+    have h := (hH.mono hsub).le_div_pow_mul_of_nonneg
+      (fun z hz ↦ (hHball z (hsub (ball_subset_closedBall hz))).1)
+      (show 0 < R - 2 * ‖q‖ - 1 by linarith) (x := 0)
+      (by rw [dist_zero_left]; linarith)
+    rw [finrank_euclideanSpace_fin] at h
+    have hHq : H q ≤ 1 / 32 := (hHv q ⟨by rw [mem_ball_zero_iff]; linarith, hq⟩).trans hvq.le
+    exact h.trans (mul_le_mul_of_nonneg_left hHq
+      (pow_nonneg (div_nonneg (by linarith) (by linarith)) _))
+  -- the mean value property
+  have hmean := hH.integral_toSphere_eq_of_continuousOn (μ := volume) hHc hR0
+  simp only [zero_add, smul_eq_mul] at hmean
+  change ∫ θ, H (φ θ) ∂μ = μ.real univ * H 0 at hmean
+  have hle : μ.real k * (1 / 4) ≤ ∫ θ, H (φ θ) ∂μ := by
+    rw [← smul_eq_mul, ← integral_indicator_const _ hk.isClosed.measurableSet]
+    refine integral_mono ((integrable_const _).indicator hk.isClosed.measurableSet)
+      ((hHc.comp_continuous hφ fun θ ↦
+        sphere_subset_closedBall (hφs θ)).integrable_of_hasCompactSupport
+        (.of_compactSpace _)) fun θ ↦ ?_
+    by_cases hθ : θ ∈ k
+    · rw [indicator_of_mem hθ, hHg (hφs θ)]
+      change 1 / 4 ≤ g (φ θ) / 4
+      rw [hg1 (mem_image_of_mem φ hθ), Pi.one_apply]
+    · rw [indicator_of_notMem hθ]
+      exact (hHbd _ (hφs θ)).1
+  linarith [mul_le_mul_of_nonneg_left hH0 (measureReal_nonneg (μ := μ) (s := univ))]
 
 /-- **Lemma 3**, with a closed set of directions. -/
 private lemma lemma3_aux (hd : 3 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableFrom A p) :
@@ -63,164 +175,36 @@ private lemma lemma3_aux (hd : 3 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : 
       3 / 4 * (volume : Measure (Space d)).toSphere.real univ <
         (volume : Measure (Space d)).toSphere.real Z := by
   have : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
-  have hd0 : d ≠ 0 := by omega
-  have hcompl : univ \ A = Aᶜ := (compl_eq_univ_sdiff A).symm
-  have hU : IsOpen (univ \ A) := hcompl ▸ hA.isOpen_compl
-  obtain ⟨q, hq, hωq⟩ := exists_harmonicMeasure_lt (D := univ) (A := A) hU ⟨trivial, hp⟩ hav
-    (η := 1 / 32) (by norm_num)
+  obtain ⟨q, hq, hωq⟩ := exists_harmonicMeasure_lt (D := univ) (A := A)
+    (isOpen_univ.sdiff hA) ⟨trivial, hp⟩ hav (η := 1 / 32) (by norm_num)
   obtain ⟨v, hv, hvq⟩ := exists_isSupersolution_lt hq hωq
-  have hvc : ∀ z ∉ A, ContinuousAt v z := by
-    intro z hz
-    have h := hv.superharmonicOn.continuousOn
-    rw [hcompl] at h
-    exact h.continuousAt (hA.isOpen_compl.mem_nhds hz)
-  -- the choice of `R₀`
-  have hratio : Tendsto (fun R : ℝ ↦ ((R - ‖q‖ - 1) / (R - 2 * ‖q‖ - 1)) ^ d) atTop (𝓝 1) := by
-    have hden : Tendsto (fun R : ℝ ↦ R - 2 * ‖q‖ - 1) atTop atTop := by
-      simp only [sub_eq_add_neg]
-      exact tendsto_atTop_add_const_right _ _ (tendsto_atTop_add_const_right _ _ tendsto_id)
-    have h1 : Tendsto (fun R : ℝ ↦ 1 + ‖q‖ / (R - 2 * ‖q‖ - 1)) atTop (𝓝 (1 + 0)) :=
-      tendsto_const_nhds.add (tendsto_const_nhds.div_atTop hden)
-    rw [add_zero] at h1
-    have h2 : Tendsto (fun R : ℝ ↦ (R - ‖q‖ - 1) / (R - 2 * ‖q‖ - 1)) atTop (𝓝 1) := by
-      refine h1.congr' ?_
-      filter_upwards [hden.eventually_gt_atTop 0] with R hR
-      rw [eq_div_iff hR.ne', add_mul, div_mul_cancel₀ _ hR.ne']
-      ring
-    simpa using h2.pow d
-  obtain ⟨R₁, hR₁⟩ := eventually_atTop.1 ((hratio.eventually_lt_const one_lt_two).and
-    (eventually_gt_atTop (2 * ‖q‖ + 1)))
+  obtain ⟨R₁, hR₁⟩ := eventually_atTop.1 (((tendsto_harnack_ratio ‖q‖ d).eventually_lt_const
+    one_lt_two).and (eventually_gt_atTop (2 * ‖q‖ + 1)))
   refine ⟨max R₁ 1, lt_max_of_lt_right one_pos, fun R hR ↦ ?_⟩
   obtain ⟨hr2, hRq⟩ := hR₁ R ((le_max_left _ _).trans hR)
-  have hq0 := norm_nonneg q
-  have hR0 : 0 < R := by linarith
   -- the open set of bad directions
-  set W : Set (Space d) := {x | x ∈ A ∨ 1 / 4 < v x}
-  have hW : IsOpen W := by
-    refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
-    by_cases hxA : x ∈ A
-    · have h := eventually_nhdsWithin_iff.1 (hv.boundary x hxA (1 / 2) (by norm_num))
-      filter_upwards [h] with y hy
-      by_cases hyA : y ∈ A
-      · exact Or.inl hyA
-      · exact Or.inr (lt_of_lt_of_le (by norm_num) (hy ⟨trivial, hyA⟩))
-    · filter_upwards [(hvc x hxA).eventually_const_lt (hx.resolve_left hxA)] with y hy
-      exact Or.inr hy
-  set φ : sphere (0 : Space d) 1 → Space d := fun θ ↦ R • (θ : Space d) with hφdef
-  have hφ : Continuous φ := continuous_subtypeVal.const_smul R
-  have hφs : ∀ θ, φ θ ∈ sphere (0 : Space d) R := by
-    intro θ
-    simp [hφdef, norm_smul, abs_of_pos hR0]
-  set G : Set (sphere (0 : Space d) 1) := φ ⁻¹' W
-  have hG : IsOpen G := hW.preimage hφ
+  set G : Set (sphere (0 : Space d) 1) :=
+    {θ | R • (θ : Space d) ∈ A ∨ 1 / 4 < v (R • (θ : Space d))}
+  have hG : IsOpen G := (isOpen_setOf_mem_or_lt hA hv (by norm_num)).preimage
+    (continuous_subtypeVal.const_smul R)
   set μ := (volume : Measure (Space d)).toSphere
   have hN : 0 < μ.real univ := (volume : Measure (Space d)).toSphere_real_univ_pos
   set B : ℝ := ((R - ‖q‖ - 1) / (R - 2 * ‖q‖ - 1)) ^ d * μ.real univ / 8 with hBdef
-  -- every compact set of bad directions is small
-  have hk : ∀ k ⊆ G, IsCompact k → μ.real k ≤ B := by
-    intro k hkG hk
-    have hdisj : Disjoint (sphere (0 : Space d) R ∩ Wᶜ) (φ '' k) := by
-      refine Set.disjoint_left.2 fun z hz ↦ ?_
-      rintro ⟨θ, hθ, rfl⟩
-      exact hz.2 (hkG hθ)
-    obtain ⟨g, hg0, hg1, hg01⟩ := exists_continuous_zero_one_of_isClosed
-      (isClosed_sphere.inter hW.isClosed_compl) (hk.image hφ).isClosed hdisj
-    obtain ⟨H, hH, hHc, hHg⟩ :=
-      TauCeti.exists_harmonicOnNhd_ball_continuousOn_closedBall_eqOn_sphere (c := (0 : Space d))
-        (r := R) (g := fun x ↦ g x / 4) (g.continuous.div_const 4).continuousOn
-    have hHbd : ∀ z ∈ sphere (0 : Space d) R, H z ∈ Icc 0 (1 / 4) := by
-      intro z hz
-      rw [hHg hz]
-      have h := hg01 z
-      exact ⟨by linarith [h.1], by linarith [h.2]⟩
-    have hHball := mem_Icc_of_harmonicOnNhd_ball hd0 hR0.ne' hH hHc hHbd
-    -- `H ≤ v` outside `A`
-    have hHv : ∀ x ∈ ball 0 R \ A, H x ≤ v x := by
-      have hUo : IsOpen (ball (0 : Space d) R \ A) := isOpen_ball.sdiff hA
-      have hUA : ball (0 : Space d) R \ A ⊆ univ \ A := sdiff_subset_sdiff_left (subset_univ _)
-      refine SuperharmonicOn.le_of_frontier hd0 hUo (isBounded_ball.subset sdiff_subset)
-        (hv.superharmonicOn.mono hUA) (hH.mono sdiff_subset) fun z hz δ hδ ↦ ?_
-      rw [hUo.frontier_eq] at hz
-      have hzR : z ∈ closedBall (0 : Space d) R :=
-        (closure_mono sdiff_subset).trans closure_ball_subset_closedBall hz.1
-      by_cases hzA : z ∈ A
-      · filter_upwards [nhdsWithin_mono z hUA (hv.boundary z hzA δ hδ), self_mem_nhdsWithin]
-          with y hy hyU
-        linarith [(hHball y hyU.1).2]
-      · have hzs : z ∈ sphere (0 : Space d) R := by
-          refine mem_sphere.2 (le_antisymm hzR (not_lt.1 fun h ↦ hz.2 ⟨h, hzA⟩))
-        have hzv : H z ≤ v z := by
-          by_cases hzW : z ∈ W
-          · have h1 := (hHbd z hzs).2
-            exact h1.trans (hzW.resolve_left hzA).le
-          · have h1 : g z = 0 := hg0 ⟨hzs, hzW⟩
-            rw [hHg hzs]
-            change g z / 4 ≤ v z
-            rw [h1, zero_div]
-            exact hv.nonneg z ⟨trivial, hzA⟩
-        have hHz : Tendsto H (𝓝[ball 0 R \ A] z) (𝓝 (H z)) :=
-          (hHc z hzR).mono (sdiff_subset.trans ball_subset_closedBall)
-        have hlim := hHz.sub ((hvc z hzA).continuousWithinAt (s := ball 0 R \ A))
-        have hlt : H z - v z < δ := by linarith
-        filter_upwards [hlim.eventually_lt_const hlt] with y hy
-        linarith
-    have hqR : q ∈ ball (0 : Space d) R := by
-      rw [mem_ball_zero_iff]
-      linarith
-    have hHq : H q < 1 / 32 := (hHv q ⟨hqR, hq.2⟩).trans_lt hvq
-    -- Harnack's inequality
-    have hH0 : H 0 ≤ ((R - ‖q‖ - 1) / (R - 2 * ‖q‖ - 1)) ^ d * (1 / 32) := by
-      have hsub : closedBall q (R - ‖q‖ - 1) ⊆ ball (0 : Space d) R := by
-        refine closedBall_subset_ball' ?_
-        rw [dist_zero_right]
-        linarith
-      have h := (hH.mono hsub).le_div_pow_mul_of_nonneg
-        (fun z hz ↦ (hHball z (hsub (ball_subset_closedBall hz))).1)
-        (show 0 < R - 2 * ‖q‖ - 1 by linarith) (x := 0)
-        (by rw [dist_zero_left]; linarith)
-      rw [finrank_euclideanSpace_fin] at h
-      refine h.trans (mul_le_mul_of_nonneg_left hHq.le (pow_nonneg (div_nonneg ?_ ?_) _))
-      · linarith
-      · linarith
-    -- the mean value property
-    have hmean := hH.integral_toSphere_eq_of_continuousOn (μ := volume) hHc hR0
-    simp only [zero_add, smul_eq_mul] at hmean
-    have hle : μ.real k * (1 / 4) ≤ ∫ θ, H (φ θ) ∂μ := by
-      rw [← smul_eq_mul, ← integral_indicator_const _ hk.isClosed.measurableSet]
-      refine integral_mono ((integrable_const _).indicator hk.isClosed.measurableSet)
-        ((hHc.comp_continuous hφ fun θ ↦
-          sphere_subset_closedBall (hφs θ)).integrable_of_hasCompactSupport
-          (.of_compactSpace _)) fun θ ↦ ?_
-      rw [hHg (hφs θ)]
-      by_cases hθ : θ ∈ k
-      · have h1 : g (φ θ) = 1 := hg1 (mem_image_of_mem φ hθ)
-        simp [indicator_of_mem hθ, h1]
-      · rw [indicator_of_notMem hθ]
-        exact div_nonneg (hg01 _).1 (by norm_num)
-    have h2 : μ.real univ * H 0 ≤
-        μ.real univ * (((R - ‖q‖ - 1) / (R - 2 * ‖q‖ - 1)) ^ d * (1 / 32)) :=
-      mul_le_mul_of_nonneg_left hH0 hN.le
-    change ∫ θ, H (φ θ) ∂μ = μ.real univ * H 0 at hmean
-    rw [hBdef]
-    linarith
+  have hk : ∀ k ⊆ G, IsCompact k → μ.real k ≤ B := fun k hkG hk ↦
+    measureReal_le_of_isCompact (by omega) hA hv hq.2 hvq hRq hk fun θ hθ ↦ hkG hθ
   have hB : B < μ.real univ / 4 := by
-    have h := mul_lt_mul_of_pos_right hr2 hN
     rw [hBdef]
-    linarith
-  have hGB : μ G ≤ ENNReal.ofReal B := by
+    linarith [mul_lt_mul_of_pos_right hr2 hN]
+  have hGB : μ.real G ≤ B := by
+    refine ENNReal.toReal_le_of_le_ofReal
+      (by simpa using hk ∅ (empty_subset _) isCompact_empty) ?_
     rw [hG.measure_eq_iSup_isCompact μ]
     refine iSup₂_le fun k hkG ↦ iSup_le fun hkc ↦ ?_
     rw [← ofReal_measureReal]
     exact ENNReal.ofReal_le_ofReal (hk k hkG hkc)
-  have hGB' : μ.real G ≤ B := by
-    have hB0 : 0 ≤ B := by
-      have h := hk ∅ (empty_subset _) isCompact_empty
-      simpa using h
-    exact ENNReal.toReal_le_of_le_ofReal hB0 hGB
   refine ⟨Gᶜ, hG.isClosed_compl, fun θ hθ ↦ ?_, ?_⟩
-  · have hθ' : φ θ ∉ A ∧ v (φ θ) ≤ 1 / 4 := by
-      refine ⟨fun h ↦ hθ (Or.inl h), not_lt.1 fun h ↦ hθ (Or.inr h)⟩
-    exact ⟨hθ'.1, (harmonicMeasure_le hv ⟨trivial, hθ'.1⟩).trans hθ'.2⟩
+  · obtain ⟨h1, h2⟩ := not_or.1 hθ
+    exact ⟨h1, (harmonicMeasure_le hv ⟨trivial, h1⟩).trans (not_lt.1 h2)⟩
   · rw [measureReal_compl hG.measurableSet]
     linarith
 

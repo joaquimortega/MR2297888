@@ -48,28 +48,35 @@ private def gridTime (L : Set (Space d)) (x : Space d) (t : ℝ≥0) (w : ℝ≥
 
 variable {L K : Set (Space d)} {x : Space d} {t : ℝ≥0} {w : ℝ≥0 → Space d} {m k : ℕ}
 
+/-- The grid starts at `0`. -/
 private lemma grid_zero : grid t m 0 = 0 := by simp [grid]
 
+/-- The last point of the grid is `t`. -/
 private lemma grid_last : grid t m (2 ^ m) = t := by
   rw [grid, Nat.cast_pow, Nat.cast_ofNat, mul_div_cancel₀]
   positivity
 
+/-- The points of the grid are increasing. -/
 private lemma grid_strictMono (ht : 0 < t) : StrictMono (grid t m) := fun a b hab ↦
   mul_lt_mul_of_pos_right (by exact_mod_cast hab) (div_pos ht (by positivity))
 
+/-- The grid lies in `[0, t]`. -/
 private lemma grid_le (hk : k ≤ 2 ^ m) : grid t m k ≤ t := by
   calc grid t m k ≤ grid t m (2 ^ m) := by unfold grid; gcongr
     _ = t := grid_last
 
+/-- Every point of a grid is a point of the next one. -/
 private lemma grid_succ_level : grid t (m + 1) (2 * k) = grid t m k := by
   simp only [grid, Nat.cast_mul, Nat.cast_ofNat, pow_succ]
   field_simp
 
+/-- `gridTime` is at most `t`. -/
 private lemma gridTime_le : gridTime L x t w m ≤ t := by
   refine (Finset.inf'_le _ (Finset.self_mem_range_succ (2 ^ m))).trans ?_
   split_ifs
   exacts [grid_last.le, le_rfl]
 
+/-- `gridTime` is at most every grid point at which the path is in `L`. -/
 private lemma gridTime_le_grid (hk : k ≤ 2 ^ m) (h : x + w (grid t m k) ∈ L) :
     gridTime L x t w m ≤ grid t m k :=
   (Finset.inf'_le _ (Finset.mem_range_succ_iff.2 hk)).trans_eq (ite_eq_left h)
@@ -87,6 +94,7 @@ private lemma exists_gridTime_eq : ∃ n ≤ 2 ^ m, gridTime L x t w m = grid t 
   · rw [ite_eq_right hL] at h
     exact ⟨2 ^ m, le_rfl, h.trans grid_last.symm, fun hlt ↦ absurd h hlt.ne⟩
 
+/-- A grid point is before `gridTime` if and only if the path is outside `L` up to that point. -/
 private lemma grid_lt_gridTime_iff (ht : 0 < t) (hk : k < 2 ^ m) :
     grid t m k < gridTime L x t w m ↔ ∀ l ≤ k, x + w (grid t m l) ∉ L := by
   have hkt : grid t m k < t := (grid_strictMono ht hk).trans_eq grid_last
@@ -100,8 +108,8 @@ private lemma grid_lt_gridTime_iff (ht : 0 < t) (hk : k < 2 ^ m) :
     · exact grid_strictMono ht (lt_of_not_ge fun hl ↦ h l hl hL)
     · exact hkt
 
+/-- `gridTime` decreases as the grid gets finer. -/
 private lemma antitone_gridTime : Antitone (gridTime L x t w) := by
-  classical
   refine antitone_nat_of_succ_le fun m ↦ Finset.le_inf' _ _ fun k hk ↦ ?_
   split_ifs with hL
   · rw [← grid_succ_level] at hL ⊢
@@ -110,9 +118,9 @@ private lemma antitone_gridTime : Antitone (gridTime L x t w) := by
     exact Nat.mul_le_mul_left 2 (Finset.mem_range_succ_iff.1 hk)
   · exact gridTime_le
 
+/-- `gridTime` decreases as the set gets larger. -/
 private lemma gridTime_anti_set {L' : Set (Space d)} (h : L ⊆ L') :
     gridTime L' x t w m ≤ gridTime L x t w m := by
-  classical
   refine Finset.le_inf' _ _ fun k hk ↦ ?_
   split_ifs with hL
   · exact gridTime_le_grid (Finset.mem_range_succ_iff.1 hk) (h hL)
@@ -124,10 +132,12 @@ private lemma gridTime_anti_set {L' : Set (Space d)} (h : L ⊆ L') :
 private def hitTime (L : Set (Space d)) (x : Space d) (t : ℝ≥0) (w : ℝ≥0 → Space d) : ℝ≥0 :=
   ⨅ m, gridTime L x t w m
 
+/-- `gridTime` converges to `hitTime` as the grid gets finer. -/
 private lemma tendsto_gridTime :
     Tendsto (gridTime L x t w) atTop (𝓝 (hitTime L x t w)) :=
   tendsto_atTop_ciInf antitone_gridTime (OrderBot.bddBelow _)
 
+/-- `hitTime` is at most `t`. -/
 private lemma hitTime_le : hitTime L x t w ≤ t :=
   (ciInf_le (OrderBot.bddBelow _) 0).trans gridTime_le
 
@@ -135,22 +145,27 @@ private lemma hitTime_le : hitTime L x t w ≤ t :=
 private def stopTime (K : Set (Space d)) (x : Space d) (t : ℝ≥0) (w : ℝ≥0 → Space d) : ℝ≥0 :=
   ⨆ j : ℕ, hitTime (cthickening (1 / (j + 1)) K) x t w
 
+/-- `hitTime` increases as the neighbourhood of `K` shrinks. -/
 private lemma monotone_hitTime :
     Monotone fun j : ℕ ↦ hitTime (cthickening (1 / (j + 1)) K) x t w := fun _ _ hij ↦
   ciInf_mono (OrderBot.bddBelow _) fun _ ↦
     gridTime_anti_set (cthickening_mono (Nat.one_div_le_one_div hij) K)
 
+/-- The times `hitTime` for the neighbourhoods of `K` are bounded. -/
 private lemma bddAbove_hitTime :
     BddAbove (range fun j : ℕ ↦ hitTime (cthickening (1 / (j + 1)) K) x t w) :=
   ⟨t, forall_mem_range.2 fun _ ↦ hitTime_le⟩
 
+/-- `hitTime` converges to `stopTime` as the neighbourhood of `K` shrinks. -/
 private lemma tendsto_hitTime :
     Tendsto (fun j : ℕ ↦ hitTime (cthickening (1 / (j + 1)) K) x t w) atTop
       (𝓝 (stopTime K x t w)) :=
   tendsto_atTop_ciSup monotone_hitTime bddAbove_hitTime
 
+/-- `stopTime` is at most `t`. -/
 private lemma stopTime_le : stopTime K x t w ≤ t := ciSup_le fun _ ↦ hitTime_le
 
+/-- If `hitTime < t`, the path is in the closed set `L` at that time. -/
 private lemma mem_of_hitTime_lt (hw : Continuous w) (hL : IsClosed L)
     (h : hitTime L x t w < t) : x + w (hitTime L x t w) ∈ L := by
   refine hL.mem_of_tendsto (((hw.tendsto _).comp tendsto_gridTime).const_add x) ?_
@@ -158,6 +173,7 @@ private lemma mem_of_hitTime_lt (hw : Continuous w) (hL : IsClosed L)
   obtain ⟨n, -, -, hmem⟩ := exists_gridTime_eq (L := L) (x := x) (t := t) (w := w) (m := m)
   exact hmem hm
 
+/-- If `stopTime < t`, the path is in the closed set `K` at that time. -/
 private lemma mem_of_stopTime_lt (hw : Continuous w) (hK : IsClosed K)
     (h : stopTime K x t w < t) : x + w (stopTime K x t w) ∈ K := by
   have hmem (j : ℕ) : x + w (stopTime K x t w) ∈ cthickening (1 / (j + 1)) K := by
@@ -173,6 +189,8 @@ private lemma mem_of_stopTime_lt (hw : Continuous w) (hK : IsClosed K)
     simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   exact nonpos_iff_eq_zero.1 (ge_of_tendsto' h0 fun j ↦ mem_cthickening_iff.1 (hmem j))
 
+/-- If the path is in `K` at the time `s`, then `hitTime` for a neighbourhood of `K` is at most
+`s`. -/
 private lemma hitTime_le_of_mem (hw : Continuous w) (ht : 0 < t) {s : ℝ≥0} (hs : s ≤ t)
     (hsK : x + w s ∈ K) {η : ℝ} (hη : 0 < η) : hitTime (cthickening η K) x t w ≤ s := by
   set n : ℕ → ℕ := fun m ↦ ⌈s / (t / 2 ^ m)⌉₊
@@ -196,6 +214,7 @@ private lemma hitTime_le_of_mem (hw : Continuous w) (ht : 0 < t) {s : ℝ≥0} (
   refine (ciInf_le (OrderBot.bddBelow _) m).trans (gridTime_le_grid (hn m) ?_)
   exact mem_cthickening_of_dist_le _ _ _ _ hsK (mem_ball.1 hm).le
 
+/-- Before `stopTime` the path is not in `K`. -/
 private lemma notMem_of_lt_stopTime (hw : Continuous w) (ht : 0 < t) {s : ℝ≥0}
     (hs : s < stopTime K x t w) : x + w s ∉ K := fun hsK ↦
   hs.not_ge <| ciSup_le fun _ ↦ hitTime_le_of_mem hw ht (hs.le.trans stopTime_le) hsK
@@ -203,6 +222,7 @@ private lemma notMem_of_lt_stopTime (hw : Continuous w) (ht : 0 < t) {s : ℝ≥
 
 /-! ### Measurability and the expectation -/
 
+/-- `gridTime` is almost everywhere measurable. -/
 private lemma aemeasurable_gridTime (hB : IsBrownianMotion B P) (hL : MeasurableSet L) :
     AEMeasurable (fun ω ↦ gridTime L x t (B · ω) m) P := by
   classical
@@ -217,9 +237,9 @@ private lemma aemeasurable_gridTime (hB : IsBrownianMotion B P) (hL : Measurable
   rw [Finset.inf'_apply]
   rfl
 
+/-- The position of Brownian motion at `gridTime` is almost everywhere measurable. -/
 private lemma aemeasurable_apply_gridTime (hB : IsBrownianMotion B P) (hL : MeasurableSet L)
     (ht : 0 < t) : AEMeasurable (fun ω ↦ B (gridTime L x t (B · ω) m) ω) P := by
-  classical
   set T : Ω → ℝ≥0 := fun ω ↦ gridTime L x t (B · ω) m
   have h : AEMeasurable (fun ω ↦ ∑ k ∈ Finset.range (2 ^ m + 1),
       (T ⁻¹' {grid t m k}).indicator (B (grid t m k)) ω) P :=
@@ -367,9 +387,10 @@ private lemma abs_integral_gridTime_sub_le (hB : IsBrownianMotion B P) {f : Spac
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
 
 /-- **Optional stopping.** Let `f` be a bounded continuous function, harmonic outside the closed set
-`K`, and `t ≥ 0`. There is a measurable random time `S ≤ t` such that `E f(x + B_S) = f x`, and such
-that almost surely either `S` is the first time at which the path `x + B` is in `K`, or `S = t` and
-the path does not meet `K` before the time `t`. -/
+`K`, and `t ≥ 0`. There is a random time `S ≤ t`, almost everywhere measurable, such that
+`E f(x + B_S) = f x`, and such that almost surely either `S` is the first time at which the path
+`x + B` is in `K`, or `S = t` and the path does not meet `K` before the time `t`. (That `S` is a
+stopping time for a filtration is not stated.) -/
 theorem exists_stopping (hB : IsBrownianMotion B P) {f : Space d → ℝ}
     (hf : Continuous f) (hfb : ∃ M, ∀ x, |f x| ≤ M) {K : Set (Space d)} (hK : IsClosed K)
     (hfK : HarmonicOnNhd f Kᶜ) (x : Space d) (t : ℝ≥0) :
@@ -442,6 +463,7 @@ private lemma exists_le_mem_iff {X : ℝ≥0 → Space d} {S : ℝ≥0} (hS : S 
   rwa [le_antisymm hSs (h ▸ hs)]
 
 omit [MeasurableSpace Ω] in
+/-- The path meets `K` if and only if it does so before some integer time. -/
 private lemma setOf_exists_mem_eq_iUnion {X : ℝ≥0 → Ω → Space d} :
     {ω | ∃ s, X s ω ∈ K} = ⋃ n : ℕ, {ω | ∃ s ≤ (n : ℝ≥0), X s ω ∈ K} := by
   ext ω
@@ -450,6 +472,7 @@ private lemma setOf_exists_mem_eq_iUnion {X : ℝ≥0 → Ω → Space d} :
   obtain ⟨n, hn⟩ := exists_nat_ge s
   exact ⟨n, s, hn, hs⟩
 
+/-- The event that the path meets `K` is measurable up to a null set. -/
 private lemma nullMeasurableSet_hit (hB : IsBrownianMotion B P) (hK : IsClosed K)
     (x : Space d) : NullMeasurableSet {ω | ∃ s, x + B s ω ∈ K} P := by
   rw [setOf_exists_mem_eq_iUnion (X := fun s ω ↦ x + B s ω)]

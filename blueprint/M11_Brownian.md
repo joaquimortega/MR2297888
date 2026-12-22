@@ -92,3 +92,11 @@ The balls are disjoint from `0`, `h.pos`. With `x = 0`: `P(∃ t, B_t ∈ A) = o
 
 ## `Main.lean`
 `proposition1_brownian`, `theorem1_brownian`, `theorem2_brownian`: combine `proposition1`, `theorem1`, `theorem2` with `avoidableFrom_iff_brownian` (local finiteness from `IsBallConfiguration.locallyFinite`).
+
+## Implementation notes
+
+* `indepFun_increment`: the first way (laws of the pairs), not the joint Gaussian law.
+* The local estimate: layer cake at the radius `η / 2`, so that no limit of radii is needed; this gives the constant `C = 32 d² m₄` instead of `2 d² m₄`. The density of the product of the Gaussian laws is proved here (`pi_gaussianReal_eq_withDensity`), because the Tau Ceti modules that contain it are not built in the package store.
+* `Brownian.lean`: the times `T_{m,η}`, `T_η`, `S` are `gridTime`, `hitTime` (for an arbitrary closed set) and `stopTime`, functions of one path. The estimate 2 is `abs_integral_step_le` for one step and `abs_integral_gridTime_sub_le` for the sum.
+* `S` in `exists_stopping` is almost everywhere measurable; that it is a stopping time of a filtration is neither stated nor used.
+* The event of `avoidableFrom_iff_brownian` is null measurable: private lemma `nullMeasurableSet_hit`.

@@ -33,7 +33,7 @@ the existence of Brownian motion (the theorems hold for every Brownian motion; M
 | M05 | `Annuli` | comparison in an annulus, iteration, criterion | M01, M02 |
 | M06 | `TheoremOne` | Lemma 1, Theorem 1, Remark p. 228 | M03–M05 |
 | M07 | `Regular` | Theorem 2, Lemma 2, Remark p. 231 | M03–M05 |
-| M08 | `Examples` | Akeroyd's question, Proposition 2, Theorem 3 | M02, M03, M04, M06 |
+| M08 | `ExamplesLattice`, `Examples` | lattice points and clusters; Akeroyd's question, Proposition 2, Theorem 3 | M02, M03, M04, M06 |
 | M09 | `Addendum` | Lemma 3, Proposition 3 | M01 |
 | M10 | `Exhaustion` | Dirichlet problems, `ω` is harmonic with boundary values `1` | M01–M03 |
 | M11 | `BrownianIncrements`, `Brownian`, `Main` | hitting probability; the theorems for Brownian motion | M10, M04, M06, M07 |

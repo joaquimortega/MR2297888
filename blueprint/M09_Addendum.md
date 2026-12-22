@@ -29,3 +29,8 @@ theorem proposition3 (hd : 3 ≤ d) (hA : IsClosed A) (hB : IsClosed B)
 `R` larger than both `R₀`. The two sets of Lemma 3 have measure `> 3/4|σ|`, so they meet: there is `p' = R•θ ∉ A ∪ B` with `ω_A p' ≤ 1/4`, `ω_B p' ≤ 1/4` (if disjoint, `σ(X)+σ(Y) ≤ |σ|`; `X` is measurable enough: use `measure_union_add_inter`-type inequalities for outer measure: `σ(Xᶜ) < |σ|/4`… note that `X` may not be known to be measurable;
 in step 2 the closed, hence measurable, set `G_Rᶜ ⊆ X` has measure `> 3/4|σ|`: prove Lemma 3 through a private lemma giving a closed subset `Z ⊆ X`, and use the closed subsets here). Take upper functions `v_A`, `v_B` with values `< 3/8` at `p'`. `v_A + v_B` is an upper function for `A ∪ B` (`add_union`), so `harmonicMeasure univ (A∪B) p' < 3/4 < 1`; then
 `harmonicMeasure_lt_one_of_isPreconnected`.
+
+## Implementation notes
+
+* Lemma 3 is proved through the private lemma `lemma3_aux`, which gives a closed set `Z` of directions, the complement of `G_R`; Proposition 3 uses the closed sets. The measurability of the set in the statement of Lemma 3 is neither proved nor needed.
+* Steps 3–6 for one compact set are the private lemma `measureReal_le_of_isCompact`; the limit of the constant of Harnack's inequality is `tendsto_harnack_ratio`, and the openness of `G_R` follows from `isOpen_setOf_mem_or_lt`. The comparison in step 4 is `IsSupersolution.le_of_frontier` (M01).

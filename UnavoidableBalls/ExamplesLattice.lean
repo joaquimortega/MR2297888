@@ -6,12 +6,26 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import UnavoidableBalls.Defs
+import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
 # Balls at lattice points
 
 Auxiliary results for `UnavoidableBalls.Examples`: configurations of small balls centred at points
 of the lattice `ℤᵈ`, clusters indexed by a sigma type, and cubes of lattice points.
+
+## Main definitions
+
+* `UB.latticePoint z`: the point of `ℝᵈ` with integer coordinates `z`.
+* `UB.cubePoint i₀ m w`: the coordinates of the point `w` of a cube of `Nᵈ` lattice points, whose
+  corner is at distance `m` from the origin on the coordinate axis `i₀`.
+* `UB.FarLattice d m₀`: the lattice points at distance at least `m₀` from the origin.
+
+## Implementation notes
+
+Points of the lattice are functions `Fin d → ℤ`, and the clusters are indexed by a sigma type
+`Σ j, κ j`; the theorems reindex by `ℕ` at the end. The cubes of Theorem 3 also give the divergence
+of `∑ |z|^(-d)` over the lattice (`UB.not_summable_one_div_norm_farLattice_pow`).
 -/
 
 @[expose] public noncomputable section
@@ -26,56 +40,58 @@ variable {d : ℕ}
 /-! ### Lattice points -/
 
 /-- The point of `ℝᵈ` with integer coordinates `z`. -/
-def lat (z : Fin d → ℤ) : Space d := WithLp.toLp 2 fun i ↦ (z i : ℝ)
+def latticePoint (z : Fin d → ℤ) : Space d := WithLp.toLp 2 fun i ↦ (z i : ℝ)
 
 /-- The coordinates of a lattice point. -/
-lemma lat_apply (z : Fin d → ℤ) (i : Fin d) : lat z i = z i := rfl
-
-/-- The Euclidean norm is at most the sum of the absolute values of the coordinates. -/
-lemma norm_le_sum_abs (x : Space d) : ‖x‖ ≤ ∑ i, |x i| := by
-  rw [EuclideanSpace.norm_eq, Real.sqrt_le_left (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)]
-  exact Finset.sum_sq_le_sq_sum_of_nonneg fun _ _ ↦ norm_nonneg _
+lemma latticePoint_apply (z : Fin d → ℤ) (i : Fin d) : latticePoint z i = z i := rfl
 
 /-- A coordinate of a lattice point is at most its norm. -/
-lemma abs_le_norm_lat (z : Fin d → ℤ) (i : Fin d) : |(z i : ℝ)| ≤ ‖lat z‖ :=
-  PiLp.norm_apply_le (lat z) i
+lemma abs_le_norm_latticePoint (z : Fin d → ℤ) (i : Fin d) : |(z i : ℝ)| ≤ ‖latticePoint z‖ :=
+  PiLp.norm_apply_le (latticePoint z) i
 
 /-- Distinct lattice points are at distance at least `1`. -/
-lemma one_le_dist_lat {z w : Fin d → ℤ} (h : z ≠ w) : 1 ≤ dist (lat z) (lat w) := by
+lemma one_le_dist_latticePoint {z w : Fin d → ℤ} (h : z ≠ w) :
+    1 ≤ dist (latticePoint z) (latticePoint w) := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 h
   have h1 : (1 : ℝ) ≤ |(z i : ℝ) - w i| := by
     exact_mod_cast Int.one_le_abs (sub_ne_zero.2 hi)
   rw [dist_eq_norm]
-  exact h1.trans (PiLp.norm_apply_le (lat z - lat w) i)
+  exact h1.trans (PiLp.norm_apply_le (latticePoint z - latticePoint w) i)
 
-/-- Balls of radius at most `1/4` centred at distinct lattice points other than the origin. -/
-lemma lattice_config {ι : Type*} {z : ι → Fin d → ℤ} (hz : Function.Injective z)
-    {r : ι → ℝ} (hr : ∀ n, 0 < r n) (hr4 : ∀ n, r n ≤ 1 / 4) (h1 : ∀ n, 1 ≤ ‖lat (z n)‖) :
-    IsBallConfiguration (fun n ↦ lat (z n)) r ∧ IsSeparated (fun n ↦ lat (z n)) := by
-  refine ⟨⟨hr, fun n m hnm ↦ ?_, fun n h ↦ ?_⟩, 1 / 2, by norm_num, fun n m hnm ↦ ?_⟩
-  · refine closedBall_disjoint_closedBall ?_
-    linarith [hr4 n, hr4 m, one_le_dist_lat (hz.ne hnm)]
+/-- Balls of radius at most `1/4` centred at distinct lattice points other than the origin form a
+configuration of balls. -/
+lemma isBallConfiguration_latticePoint {ι : Type*} {z : ι → Fin d → ℤ}
+    (hz : Function.Injective z) {r : ι → ℝ} (hr : ∀ n, 0 < r n) (hr4 : ∀ n, r n ≤ 1 / 4)
+    (h1 : ∀ n, 1 ≤ ‖latticePoint (z n)‖) :
+    IsBallConfiguration (fun n ↦ latticePoint (z n)) r := by
+  refine ⟨hr, fun n m hnm ↦ closedBall_disjoint_closedBall ?_, fun n h ↦ ?_⟩
+  · linarith [hr4 n, hr4 m, one_le_dist_latticePoint (hz.ne hnm)]
   · rw [mem_closedBall, dist_zero_left] at h
     linarith [hr4 n, h1 n]
-  · linarith [one_le_dist_lat (hz.ne hnm)]
+
+/-- Distinct lattice points are separated. -/
+lemma isSeparated_latticePoint {ι : Type*} {z : ι → Fin d → ℤ} (hz : Function.Injective z) :
+    IsSeparated (fun n ↦ latticePoint (z n)) :=
+  ⟨1 / 2, by norm_num, fun n m hnm ↦ by linarith [one_le_dist_latticePoint (hz.ne hnm)]⟩
 
 /-- `∑ |z|^(-s)` converges over the lattice `ℤᵈ` for `s > d`. -/
-lemma summable_norm_lat_rpow {s : ℝ} (hs : (d : ℝ) < s) :
-    Summable fun z : Fin d → ℤ ↦ ‖lat z‖ ^ (-s) := by
+lemma summable_norm_latticePoint_rpow {s : ℝ} (hs : (d : ℝ) < s) :
+    Summable fun z : Fin d → ℤ ↦ ‖latticePoint z‖ ^ (-s) := by
   set b := (EuclideanSpace.basisFun (Fin d) ℝ).toBasis with hb
   set Λ : Submodule ℤ (Space d) := Submodule.span ℤ (range b)
-  have hmem : ∀ z : Fin d → ℤ, lat z ∈ Λ := fun z ↦ by
-    have h : lat z = ∑ i, z i • b i := by
-      conv_lhs => rw [← b.sum_repr (lat z)]
+  have hmem : ∀ z : Fin d → ℤ, latticePoint z ∈ Λ := fun z ↦ by
+    have h : latticePoint z = ∑ i, z i • b i := by
+      conv_lhs => rw [← b.sum_repr (latticePoint z)]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [hb, OrthonormalBasis.coe_toBasis_repr_apply, EuclideanSpace.basisFun_repr, lat_apply,
-        Int.cast_smul_eq_zsmul]
+      rw [hb, OrthonormalBasis.coe_toBasis_repr_apply, EuclideanSpace.basisFun_repr,
+        latticePoint_apply, Int.cast_smul_eq_zsmul]
     rw [h]
     exact sum_mem fun i _ ↦ zsmul_mem (Submodule.subset_span (mem_range_self i)) _
   have hrank : Module.finrank ℤ Λ = d := by
     rw [ZLattice.rank ℝ Λ, finrank_euclideanSpace_fin]
   have h := ZLattice.summable_norm_rpow Λ (-s) (by rw [hrank]; exact neg_lt_neg hs)
-  refine h.comp_injective (i := fun z ↦ (⟨lat z, hmem z⟩ : Λ)) fun z w hzw ↦ funext fun i ↦ ?_
+  refine h.comp_injective (i := fun z ↦ (⟨latticePoint z, hmem z⟩ : Λ))
+    fun z w hzw ↦ funext fun i ↦ ?_
   have := congrArg (fun x : Λ ↦ (x : Space d) i) hzw
   exact Int.cast_injective this
 
@@ -106,13 +122,6 @@ lemma IsSeparated.comp_equiv {ι ι' : Type*} {c : ι → Space d} (h : IsSepara
   obtain ⟨ε, hε, hsep⟩ := h
   exact ⟨ε, hε, fun _ _ hnm ↦ hsep _ _ (e.injective.ne hnm)⟩
 
-/-- A sequence of nonempty finite clusters can be indexed by `ℕ`. -/
-lemma nonempty_nat_equiv_sigma {κ : ℕ → Type*} [∀ j, Finite (κ j)]
-    (h : ∀ j, Nonempty (κ j)) : Nonempty (ℕ ≃ Σ j, κ j) := by
-  have : Infinite (Σ j, κ j) :=
-    Infinite.of_injective (fun j ↦ ⟨j, (h j).some⟩) fun _ _ h ↦ congrArg Sigma.fst h
-  exact nonempty_equiv_of_countable
-
 /-! ### The cube clusters -/
 
 /-- The sizes of the clusters of Theorem 3: positive, nondecreasing, and large. -/
@@ -141,31 +150,88 @@ lemma exists_cluster_sizes {f : ℝ → ℝ} (hf : MonotoneOn f (Ici 0))
     (hM j _ (Nat.le_of_succ_le (hNM j))).2
   exact ⟨N, hN0, hNmono, hN1, hN2⟩
 
+/-- If the integer intervals `[mⱼ, mⱼ + wⱼ)` are consecutive, a number determines the interval in
+which it lies. -/
+lemma eq_of_add_eq_add_of_lt {m w : ℕ → ℕ} (h : ∀ j j', j < j' → m j + w j ≤ m j') {j j' a a' : ℕ}
+    (ha : a < w j) (ha' : a' < w j') (he : m j + a = m j' + a') : j = j' := by
+  rcases lt_trichotomy j j' with hlt | heq | hlt
+  · have := h j j' hlt
+    omega
+  · exact heq
+  · have := h j' j hlt
+    omega
+
+/-- The coordinates of a point of the cube of `Nᵈ` lattice points whose corner is at distance `m`
+from the origin on the coordinate axis `i₀`. -/
+def cubePoint (i₀ : Fin d) (m : ℕ) {N : ℕ} (w : Fin d → Fin N) : Fin d → ℤ :=
+  fun i ↦ (w i : ℕ) + if i = i₀ then (m : ℤ) else 0
+
+/-- The coordinate `i₀` of a point of the cube. -/
+lemma cubePoint_self (i₀ : Fin d) (m : ℕ) {N : ℕ} (w : Fin d → Fin N) :
+    cubePoint i₀ m w i₀ = (m + (w i₀ : ℕ) : ℕ) := by
+  rw [cubePoint, ite_eq_left rfl, Nat.cast_add, add_comm]
+
+/-- The points of the consecutive cubes of sides `N j` with corners at distances `m j` are
+distinct. -/
+lemma cubePoint_injective (i₀ : Fin d) {m N : ℕ → ℕ} (h : ∀ j j', j < j' → m j + N j ≤ m j') :
+    Function.Injective fun n : Σ j, Fin d → Fin (N j) ↦ cubePoint i₀ (m n.1) n.2 := by
+  rintro ⟨j, w⟩ ⟨j', w'⟩ he
+  have h0 : m j + (w i₀ : ℕ) = m j' + (w' i₀ : ℕ) := by
+    have := congrFun he i₀
+    simp only [cubePoint_self] at this
+    exact_mod_cast this
+  obtain rfl := eq_of_add_eq_add_of_lt h (w i₀).isLt (w' i₀).isLt h0
+  have : w = w' := funext fun i ↦ by
+    have := congrFun he i
+    simp only [cubePoint, add_left_inj] at this
+    exact Fin.val_injective (by exact_mod_cast this)
+  rw [this]
+
+/-- The points of the cube are at distance at least `m` from the origin. -/
+lemma le_norm_cubePoint (i₀ : Fin d) (m : ℕ) {N : ℕ} (w : Fin d → Fin N) :
+    (m : ℝ) ≤ ‖latticePoint (cubePoint i₀ m w)‖ := by
+  refine le_trans ?_ (abs_le_norm_latticePoint _ i₀)
+  rw [cubePoint_self, Int.cast_natCast, Nat.abs_cast]
+  exact Nat.cast_le.2 (Nat.le_add_right _ _)
+
+/-- The points of the cube are at distance at most `2m` from the origin, if `d N ≤ m`. -/
+lemma norm_cubePoint_le (i₀ : Fin d) {m N : ℕ} (hN : d * N ≤ m) (w : Fin d → Fin N) :
+    ‖latticePoint (cubePoint i₀ m w)‖ ≤ 2 * m := by
+  have hle : ∀ i, |latticePoint (cubePoint i₀ m w) i| ≤ N + if i = i₀ then (m : ℝ) else 0 := by
+    intro i
+    have h1 : ((w i : ℕ) : ℝ) ≤ N := Nat.cast_le.2 (w i).isLt.le
+    rw [latticePoint_apply, cubePoint]
+    push_cast
+    rw [abs_of_nonneg (by positivity)]
+    exact add_le_add h1 le_rfl
+  refine (PiLp.norm_le_sum_norm _).trans ((Finset.sum_le_sum fun i _ ↦ hle i).trans ?_)
+  rw [Finset.sum_add_distrib, Finset.sum_ite_eq' Finset.univ i₀, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, two_mul, ite_eq_left (Finset.mem_univ _)]
+  exact add_le_add (by exact_mod_cast hN) le_rfl
+
 /-- The number of points of a cube of side `N`, in the form `N^(d-2) N²`. -/
-lemma card_cube (hd : 2 ≤ d) (N : ℕ) :
+lemma natCast_card_cube (hd : 2 ≤ d) (N : ℕ) :
     (Fintype.card (Fin d → Fin N) : ℝ) = (N : ℝ) ^ (d - 2) * N ^ 2 := by
   rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Nat.cast_pow, ← pow_add,
     Nat.sub_add_cancel hd]
 
 /-- The lower bound for the potential of a cube of `Nᵈ` lattice points, near one of its points. -/
-lemma cube_lower_bound (hd : 3 ≤ d) {N : ℕ} (hN : 0 < N) (a : Fin d → ℤ)
-    (w : Fin d → Fin N) {x : Space d}
-    (hx : dist x (lat fun i ↦ (w i : ℕ) + a i) ≤ 1 / 4)
-    (hne : ∀ w' : Fin d → Fin N, x ≠ lat fun i ↦ (w' i : ℕ) + a i) :
+lemma le_sum_one_div_norm_sub_cubePoint (hd : 3 ≤ d) (i₀ : Fin d) (m : ℕ) {N : ℕ} (hN : 0 < N)
+    (w : Fin d → Fin N) {x : Space d} (hx : dist x (latticePoint (cubePoint i₀ m w)) ≤ 1 / 4)
+    (hne : ∀ w' : Fin d → Fin N, x ≠ latticePoint (cubePoint i₀ m w')) :
     (N : ℝ) ^ 2 / (2 * d) ^ (d - 2) ≤
-      ∑ w' : Fin d → Fin N, 1 / ‖x - lat fun i ↦ (w' i : ℕ) + a i‖ ^ (d - 2) := by
-  set c : (Fin d → Fin N) → Space d := fun w ↦ lat fun i ↦ (w i : ℕ) + a i with hc
+      ∑ w' : Fin d → Fin N, 1 / ‖x - latticePoint (cubePoint i₀ m w')‖ ^ (d - 2) := by
+  set c : (Fin d → Fin N) → Space d := fun w ↦ latticePoint (cubePoint i₀ m w) with hc
   have hN1 : (1 : ℝ) ≤ N := Nat.one_le_cast.2 hN
   have hdist : ∀ w', ‖x - c w'‖ ≤ 2 * d * N := by
     intro w'
     have h2 : dist (c w) (c w') ≤ d * N := by
       rw [dist_eq_norm]
-      refine (norm_le_sum_abs _).trans ((Finset.sum_le_card_nsmul _ _ (N : ℝ)
+      refine (PiLp.norm_le_sum_norm _).trans ((Finset.sum_le_card_nsmul _ _ (N : ℝ)
         fun i _ ↦ ?_).trans_eq (by rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]))
       have h3 : ((w i : ℕ) : ℝ) ≤ N := Nat.cast_le.2 (w i).isLt.le
       have h4 : ((w' i : ℕ) : ℝ) ≤ N := Nat.cast_le.2 (w' i).isLt.le
-      simp only [hc, PiLp.sub_apply, lat_apply]
-      push_cast
+      simp only [hc, PiLp.sub_apply, latticePoint_apply, cubePoint, Int.cast_add]
       rw [add_sub_add_right_eq_sub]
       exact abs_sub_le_of_nonneg_of_le (Nat.cast_nonneg _) h3 (Nat.cast_nonneg _) h4
     have h6 : (1 : ℝ) ≤ d * N :=
@@ -177,83 +243,61 @@ lemma cube_lower_bound (hd : 3 ≤ d) {N : ℕ} (hN : 0 < N) (a : Fin d → ℤ)
     refine one_div_le_one_div_of_le (pow_pos (norm_pos_iff.2 (sub_ne_zero.2 (hne w'))) _) ?_
     exact pow_le_pow_left₀ (norm_nonneg _) (hdist w') _
   refine le_trans (le_of_eq ?_) (Finset.sum_le_sum fun w' _ ↦ hterm w')
-  have : (N : ℝ) ≠ 0 := by positivity
-  have : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, card_cube (by omega),
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, natCast_card_cube (by omega),
     mul_pow (2 * (d : ℝ))]
   field_simp
 
-/-! ### Balls at the lattice points far from the origin -/
+/-! ### The lattice points far from the origin -/
 
 /-- The lattice points at distance at least `m₀` from the origin. -/
-abbrev Far (d : ℕ) (m₀ : ℝ) : Type := {z : Fin d → ℤ // m₀ ≤ ‖lat z‖}
+abbrev FarLattice (d : ℕ) (m₀ : ℝ) : Type := {z : Fin d → ℤ // m₀ ≤ ‖latticePoint z‖}
 
-/-- The lattice points contain disjoint cubes of side `2^k`, `k ≥ K`, far from the origin, and the
-sum of `|z|^(-d)` over each of them is bounded below. -/
-lemma exists_far_cubes (hd : 3 ≤ d) (m₀ : ℝ) :
-    ∃ e : (Σ k : ℕ, Fin d → Fin (2 ^ k)) → Far d m₀, Function.Injective e ∧
-      ∃ δ : ℝ, 0 < δ ∧ ∀ k, δ ≤ ∑ w, 1 / ‖lat (e ⟨k, w⟩).val‖ ^ d := by
-  set i0 : Fin d := ⟨0, by omega⟩
-  set K : ℕ := ⌈m₀⌉₊
-  obtain ⟨z, hz⟩ : ∃ z : (Σ k : ℕ, Fin d → Fin (2 ^ k)) → Fin d → ℤ,
-      ∀ n i, z n i = ((2 ^ (n.1 + K) + (n.2 i : ℕ) : ℕ) : ℤ) := ⟨_, fun _ _ ↦ rfl⟩
-  have hlt : ∀ (n : Σ k : ℕ, Fin d → Fin (2 ^ k)) i,
-      2 ^ (n.1 + K) + (n.2 i : ℕ) < 2 ^ (n.1 + K + 1) := by
-    intro n i
-    have h1 : (n.2 i : ℕ) < 2 ^ (n.1 + K) :=
-      (n.2 i).isLt.trans_le (Nat.pow_le_pow_right two_pos (Nat.le_add_right _ _))
-    rw [pow_succ]
+/-- `∑ |z|^(-d)` diverges over the lattice points far from the origin. -/
+lemma not_summable_one_div_norm_farLattice_pow (hd : d ≠ 0) (m₀ : ℝ) :
+    ¬ Summable fun z : FarLattice d m₀ ↦ 1 / ‖latticePoint z.val‖ ^ d := by
+  -- the cubes of side `2ᵏ` with corners at distance `d K 2ᵏ`
+  set i₀ : Fin d := ⟨0, Nat.pos_of_ne_zero hd⟩
+  set K : ℕ := ⌈m₀⌉₊ + 1
+  have hK : 1 ≤ K := Nat.le_add_left _ _
+  have hd1 : 1 ≤ d := Nat.one_le_iff_ne_zero.2 hd
+  set m : ℕ → ℕ := fun k ↦ d * K * 2 ^ k with hm
+  have hstep : ∀ k k', k < k' → m k + 2 ^ k ≤ m k' := by
+    intro k k' hk
+    have h1 : m k * 2 ≤ m k' := by
+      simp only [hm, mul_assoc, ← pow_succ]
+      exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right two_pos hk))
+    have h2 : 2 ^ k ≤ m k := Nat.le_mul_of_pos_left _ (Nat.mul_pos hd1 hK)
     omega
-  have hlow : ∀ n, ((2 ^ (n.1 + K) : ℕ) : ℝ) ≤ ‖lat (z n)‖ := fun n ↦ by
-    refine le_trans ?_ (abs_le_norm_lat (z n) i0)
-    simp only [hz, Int.cast_natCast, Nat.abs_cast]
-    exact Nat.cast_le.2 (Nat.le_add_right _ _)
-  have hfar : ∀ n, m₀ ≤ ‖lat (z n)‖ := fun n ↦ by
-    refine (Nat.le_ceil m₀).trans (le_trans (Nat.cast_le.2 ?_) (hlow n))
-    exact (Nat.le_add_left K n.1).trans Nat.lt_two_pow_self.le
-  have hd0 : (0 : ℝ) < d := Nat.cast_pos.2 (by omega)
-  refine ⟨fun n ↦ ⟨z n, hfar n⟩, ?_, 1 / ((d : ℝ) * 2 ^ (K + 1)) ^ d,
-    one_div_pos.2 (pow_pos (mul_pos hd0 (pow_pos two_pos _)) _), fun k ↦ ?_⟩
-  · rintro ⟨k, w⟩ ⟨k', w'⟩ h
-    have h' : ∀ i, 2 ^ (k + K) + (w i : ℕ) = 2 ^ (k' + K) + (w' i : ℕ) := fun i ↦ by
-      have := congrFun (congrArg Subtype.val h) i
-      simp only [hz] at this
-      exact_mod_cast this
-    have hkk : k = k' := by
-      have hmono : ∀ a b : ℕ, a < b → 2 ^ (a + K + 1) ≤ 2 ^ (b + K) := fun a b hab ↦
-        Nat.pow_le_pow_right two_pos (by omega)
-      rcases lt_trichotomy k k' with hk | hk | hk
-      · have := hlt ⟨k, w⟩ i0
-        have := hmono k k' hk
-        have := h' i0
-        dsimp only at *
-        omega
-      · exact hk
-      · have := hlt ⟨k', w'⟩ i0
-        have := hmono k' k hk
-        have := h' i0
-        dsimp only at *
-        omega
-    subst hkk
-    have : w = w' := funext fun i ↦ Fin.ext (Nat.add_left_cancel (h' i))
-    rw [this]
+  have hfar : ∀ n : Σ k, Fin d → Fin (2 ^ k),
+      m₀ ≤ ‖latticePoint (cubePoint i₀ (m n.1) n.2)‖ := by
+    refine fun n ↦ (Nat.le_ceil m₀).trans (le_trans (Nat.cast_le.2 ?_) (le_norm_cubePoint _ _ _))
+    calc ⌈m₀⌉₊ ≤ 1 * K * 1 := by omega
+      _ ≤ d * K * 2 ^ n.1 :=
+        Nat.mul_le_mul (Nat.mul_le_mul_right _ hd1) (Nat.one_le_pow _ _ two_pos)
+  intro hs
+  refine not_summable_sigma (κ := fun k ↦ Fin d → Fin (2 ^ k))
+    (g := fun n ↦ 1 / ‖latticePoint (cubePoint i₀ (m n.1) n.2)‖ ^ d) (fun n ↦ by positivity)
+    (u := fun _ ↦ 1 / (2 * d * K : ℝ) ^ d) (fun _ ↦ by positivity)
+    (by simp [summable_const_iff]) (fun k ↦ ?_)
+    (hs.comp_injective (i := fun n ↦ (⟨_, hfar n⟩ : FarLattice d m₀))
+      fun a b h ↦ cubePoint_injective i₀ hstep (congrArg Subtype.val h))
+  have hmk : (0 : ℝ) < m k := Nat.cast_pos.2 (Nat.mul_pos (Nat.mul_pos hd1 hK) (by positivity))
   have hterm : ∀ w : Fin d → Fin (2 ^ k),
-      1 / ((d : ℝ) * 2 ^ (k + K + 1)) ^ d ≤ 1 / ‖lat (z ⟨k, w⟩)‖ ^ d := by
+      1 / (2 * m k : ℝ) ^ d ≤ 1 / ‖latticePoint (cubePoint i₀ (m k) w)‖ ^ d := by
     intro w
-    have h0 : 0 < ‖lat (z ⟨k, w⟩)‖ :=
-      lt_of_lt_of_le (Nat.cast_pos.2 (pow_pos two_pos _)) (hlow ⟨k, w⟩)
-    refine one_div_le_one_div_of_le (pow_pos h0 _) (pow_le_pow_left₀ h0.le ?_ _)
-    refine (norm_le_sum_abs _).trans ((Finset.sum_le_card_nsmul _ _ ((2 : ℝ) ^ (k + K + 1))
-      fun i _ ↦ ?_).trans_eq (by rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]))
-    rw [lat_apply]
-    simp only [hz, Int.cast_natCast, Nat.abs_cast]
-    exact_mod_cast (hlt ⟨k, w⟩ i).le
-  refine le_trans ?_ (Finset.sum_le_sum fun w _ ↦ hterm w)
+    refine one_div_le_one_div_of_le (pow_pos (hmk.trans_le (le_norm_cubePoint _ _ _)) _)
+      (pow_le_pow_left₀ (norm_nonneg _) (norm_cubePoint_le _ ?_ w) _)
+    exact Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ hK)
+  refine le_trans (le_of_eq ?_) (Finset.sum_le_sum fun w _ ↦ hterm w)
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin,
-    nsmul_eq_mul, mul_one_div, div_le_div_iff₀ (pow_pos (by positivity) _)
-    (pow_pos (by positivity) _), one_mul, Nat.cast_pow, Nat.cast_pow, Nat.cast_ofNat, ← mul_pow]
-  refine pow_le_pow_left₀ (by positivity) (le_of_eq ?_) _
-  rw [add_assoc, pow_add]
-  ring
+    nsmul_eq_mul, hm]
+  push_cast
+  rw [← mul_assoc, ← mul_assoc, mul_pow _ (2 ^ k : ℝ)]
+  field_simp
+
+/-- There are infinitely many lattice points far from the origin. -/
+lemma infinite_farLattice (hd : d ≠ 0) (m₀ : ℝ) : Infinite (FarLattice d m₀) :=
+  not_finite_iff_infinite.1 fun _ ↦
+    not_summable_one_div_norm_farLattice_pow hd m₀ Summable.of_finite
 
 end UB

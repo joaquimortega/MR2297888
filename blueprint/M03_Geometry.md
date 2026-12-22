@@ -98,3 +98,10 @@ Let `Ω` be the complement. It is enough that any `x, y ∈ Ω` lie in a preconn
    `Φ z = cₙ + (r'ₙ/‖z-cₙ‖)(z - cₙ)` if `z ∈ B'ₙ`, and `Φ z = z` if `z` is in no `B'ₙ`.
 3. The image `Φ(Nᶜ)` is preconnected, it contains `x = Φ x` and `y = Φ y`, and it is contained in `Ω`: if `z ∈ B'ₙ`, then `‖Φ z - cₙ‖ = r'ₙ`, so `Φ z ∈ B'ₙ \ Bₙ`, and it is in no `Bₘ`, `m ≠ n`, by disjointness;
    if `z` is in no `B'ₙ`, clear.
+
+## Implementation notes
+
+* `card_le_of_separated`: the vectors `cₙ - x` are projected orthogonally on the direction of `V`, so that neither a base point of `V` nor the case `I = ∅` is needed. The volume of a ball is Tau Ceti's `Measure.addHaar_real_ball_of_pos`.
+* Section 3 is split into two private lemmas: `exists_larger_radii` (step 1, for a finite set of points instead of `{x, y}`) and `exists_radial_push` (step 2). The connectedness of the complement of the centres is `Set.Countable.isConnected_compl_of_one_lt_rank`.
+* Added in the quality pass, because M06 and M07 had their own versions: the dyadic shells `shell` with `mem_shell` and `summable_of_summable_shell`, `sum_div_norm_sub_pow_le_geom` (the bound with a geometric progression of ratio `q = 2ᵏ/2^(d-2)`), `le_norm_sub_of_mem_frontier`,
+  `closedBall_subset_ballUnion`, `center_mem_interior_ballUnion` and `finrank_direction_top_le`.
