@@ -12,8 +12,8 @@ theorem card_le_of_separated (I : Finset ι) (V : AffineSubspace ℝ (Space d)) 
 
 If `I = ∅`, the right side is `≥ 0`. Otherwise `V` is nonempty. Let `p` be the orthogonal projection of `x` on `V` (`EuclideanGeometry.orthogonalProjection V x`); `dist p q ≤ dist x q` for `q ∈ V`. The vectors
 `wₙ = cₙ - p ∈ V.direction` satisfy `‖wₙ‖ ≤ T` and `‖wₙ - wₘ‖ ≥ 2s`. In `W = V.direction`, a finite-dimensional inner product space of dimension `k' ≤ k` with its volume `μ`, the balls `ball wₙ s`
-are disjoint and contained in `ball 0 (T+s)`. So `#I · s^k' μ(B) ≤ (T+s)^k' μ(B)`, `B` the unit ball (`Measure.addHaar_ball`), and `0 < μ(B) < ∞`. Hence `#I ≤ (1+T/s)^k' ≤ (1+T/s)^k`.
-(The map `n ↦ cₙ` is injective on `I`, because `2s > 0`. If `k' = 0`, then `W` is a point and the same computation works with `μ` the Dirac measure; or treat it apart.)
+are disjoint and contained in `ball 0 (T+s)`. So `#I · s^k' μ(B) ≤ (T+s)^k' μ(B)`, `B` the unit ball (`Measure.addHaar_ball_of_pos`, which holds also for `k' = 0`), and `0 < μ(B) < ∞`. Hence `#I ≤ (1+T/s)^k' ≤ (1+T/s)^k`.
+(The map `n ↦ cₙ` is injective on `I`, because `2s > 0`.)
 
 ```lean
 theorem le_card_of_cover (I : Finset ι) {s T : ℝ} (hs : 0 < s) (hT : 0 < T)
@@ -55,7 +55,7 @@ If `I = ∅` the left side is `0` and the right side is `≥ 1`. Otherwise let `
 theorem IsSeparated.finite_norm_le (hc : IsSeparated c) (T : ℝ) : {n | ‖c n‖ ≤ T}.Finite
 ```
 
-With `ε` from the hypothesis, every finite subset of the set has at most `(1+T/ε)^d` elements (`card_le_of_separated`, `V = ⊤`, `x = 0`; if `T < 0` the set is empty). `Set.finite_of_forall_encard_le` or
+With `ε` from the hypothesis, every finite subset of the set has at most `(1+T/ε)^d` elements (`card_le_of_separated`, `V = ⊤`, `x = 0`; if `T < 0` the set is empty). `Set.not_infinite.1` with
 `Set.Infinite.exists_subset_card_eq`.
 
 ```lean
@@ -89,12 +89,12 @@ theorem isPreconnected_compl_ballUnion (hd : 2 ≤ d) (hr : ∀ n, 0 < r n)
 
 Let `Ω` be the complement. It is enough that any `x, y ∈ Ω` lie in a preconnected subset of `Ω` (`isPreconnected_of_forall_pair`). Fix `x, y`.
 1. *Larger balls*. `Cₙ = ⋃_{m ≠ n} closedBall cₘ rₘ ∪ {x, y}` is closed (local finiteness) and disjoint from the compact ball `Bₙ = closedBall cₙ rₙ`. So there is `eₙ ∈ (0, 1]` with
-   `dist b q ≥ 3 eₙ` for `b ∈ Bₙ`, `q ∈ Cₙ` (`IsCompact.exists_infDist…`, `Metric.infDist`, or `Disjoint.exists_thickenings`). Let `r'ₙ = rₙ + eₙ`. The closed balls `B'ₙ = closedBall cₙ r'ₙ` do not contain `x, y`, and they are pairwise disjoint:
+   `dist b q ≥ 3 eₙ` for `b ∈ Bₙ`, `q ∈ Cₙ` (`Disjoint.exists_cthickenings` gives `δ`; take `eₙ = min 1 (δ/3)`). Let `r'ₙ = rₙ + eₙ`. The closed balls `B'ₙ = closedBall cₙ r'ₙ` do not contain `x, y`, and they are pairwise disjoint:
    a common point of `B'ₙ`, `B'ₘ` is within `eₙ` of a point of `Bₙ` and within `eₘ` of a point of `Bₘ`, so `3 max(eₙ,eₘ) ≤ eₙ + eₘ`, impossible. They are a locally finite family, since `eₙ ≤ 1`: if `B'ₙ` meets `ball z 1`, then
    `Bₙ` meets `ball z 2`, and by compactness of `closedBall z 2` only finitely many `Bₙ` meet it.
 2. *Radial push*. Let `N = {cₙ : n}`, a countable set (a locally finite family of nonempty sets in a σ-compact space has a countable index set, `LocallyFinite.countable_univ`). `Nᶜ` is preconnected:
-   `Set.Countable.isPathConnected_compl_of_one_lt_rank`, `d ≥ 2`. Define `Φ : Nᶜ → ℝᵈ` by `Φ z = cₙ + (max (‖z-cₙ‖) r'ₙ / ‖z - cₙ‖) (z - cₙ)` if `z ∈ B'ₙ` (`n` is unique), and `Φ z = z` if `z` is in no `B'ₙ`.
-   On the closed set `B'ₙ \ N`, `Φ` is continuous (`z ≠ cₙ`), and on the closed set `(⋃ ball cₙ r'ₙ)ᶜ` it is the identity (on the spheres `‖z-cₙ‖ = r'ₙ` the formula also gives `z`). These closed sets form a
-   locally finite cover of `Nᶜ`, so `Φ` is continuous on `Nᶜ` (`LocallyFinite.continuousOn`…, or: near each point only finitely many of them occur, `ContinuousOn.union_isClosed`; or show continuity at each point).
+   `Set.Countable.isPathConnected_compl_of_one_lt_rank`, `d ≥ 2`. Define `Φ : Nᶜ → ℝᵈ` by
+   `Φ z = z + ∑ᶠ n, (max (r'ₙ/‖z-cₙ‖) 1 - 1) • (z - cₙ)`. Each term is continuous on `Nᶜ` and its support is contained in `B'ₙ`, a locally finite family, so `Φ` is continuous (`continuous_finsum`). As the `B'ₙ` are disjoint, at most one term is not zero (`finsum_eq_single`):
+   `Φ z = cₙ + (r'ₙ/‖z-cₙ‖)(z - cₙ)` if `z ∈ B'ₙ`, and `Φ z = z` if `z` is in no `B'ₙ`.
 3. The image `Φ(Nᶜ)` is preconnected, it contains `x = Φ x` and `y = Φ y`, and it is contained in `Ω`: if `z ∈ B'ₙ`, then `‖Φ z - cₙ‖ = r'ₙ`, so `Φ z ∈ B'ₙ \ Bₙ`, and it is in no `Bₘ`, `m ≠ n`, by disjointness;
    if `z` is in no `B'ₙ`, clear.

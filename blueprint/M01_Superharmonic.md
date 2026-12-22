@@ -10,8 +10,15 @@ theorem SuperharmonicOn.mono (hv : SuperharmonicOn v U) (h : V ⊆ U) : Superhar
 theorem SuperharmonicOn.congr (hv : SuperharmonicOn v U) (hU : IsOpen U) (h : EqOn w v U) :
     SuperharmonicOn w U
 
+theorem SuperharmonicOn.union (hv : SuperharmonicOn v U) (hw : SuperharmonicOn v V)
+    (hU : IsOpen U) (hV : IsOpen V) : SuperharmonicOn v (U ∪ V)
+
 theorem SuperharmonicOn.add (hv : SuperharmonicOn v U) (hw : SuperharmonicOn w U)
     (hU : IsOpen U) : SuperharmonicOn (fun x ↦ v x + w x) U
+
+theorem SuperharmonicOn.sum {ι : Type*} {f : ι → Space d → ℝ} (I : Finset ι)
+    (hf : ∀ i ∈ I, SuperharmonicOn (f i) U) (hU : IsOpen U) :
+    SuperharmonicOn (fun x ↦ ∑ i ∈ I, f i x) U
 
 theorem SuperharmonicOn.const_mul (hv : SuperharmonicOn v U) {a : ℝ} (ha : 0 ≤ a) :
     SuperharmonicOn (fun x ↦ a * v x) U
@@ -23,19 +30,19 @@ theorem SuperharmonicOn.min (hv : SuperharmonicOn v U) (hw : SuperharmonicOn w U
     (hU : IsOpen U) : SuperharmonicOn (fun x ↦ min (v x) (w x)) U
 ```
 
-`mono`: trivial. For the others fix `x ∈ U`; `U` open gives `s₀` with `closedBall x s₀ ⊆ U`, and for `0 < s < s₀` the functions are continuous on the compact set
+`mono`: trivial. `union`: both fields are local (`ContinuousOn.union_of_isOpen`, or `ContinuousAt` at each point). `sum`: `Finset.induction_on`, with `add` and `const_mul`/the constant `0`. For the others fix `x ∈ U`; `U` open gives `s₀` with `closedBall x s₀ ⊆ U`, and for `0 < s < s₀` the functions are continuous on the compact set
 `closedBall x s`, hence integrable on `ball x s`. `congr`: the two averages over `ball x s ⊆ U` coincide (`setAverage_congr_fun` or `setIntegral_congr_fun`).
 `add`, `const_mul`, `add_const`: linearity of the average (`setAverage_eq`, `integral_add`, average of a constant). `min`: `⨍ min v w ≤ min (⨍ v) (⨍ w) ≤ min (v x) (w x)`.
 
 ```lean
-theorem _root_.InnerProductSpace.HarmonicOnNhd.superharmonicOn (hh : HarmonicOnNhd h U)
-    (hU : IsOpen U) : SuperharmonicOn h U
+theorem _root_.InnerProductSpace.HarmonicOnNhd.superharmonicOn (hh : HarmonicOnNhd h U) :
+    SuperharmonicOn h U
 
 theorem SuperharmonicOn.subharmonicOn_neg (hv : SuperharmonicOn v U) :
     TauCeti.SubharmonicOn (-v) U
 ```
 
-Harmonic: continuity from `ContDiffAt`; for `closedBall x s ⊆ U` the mean value property `InnerProductSpace.HarmonicOnNhd.setAverage_ball_eq`. Second: `∀ᶠ` in `𝓝[>] 0` gives `∃ᶠ`
+Harmonic: continuity from `ContDiffAt`; for `closedBall x s ⊆ U` the mean value property `InnerProductSpace.HarmonicOnNhd.setAverage_ball_eq` (in `Harmonic.MeanValue.Basic`). Second: `∀ᶠ` in `𝓝[>] 0` gives `∃ᶠ`
 (the filter is `NeBot`), `⨍ (-v) = -⨍ v` (`integral_neg`).
 
 ## 2. Comparison
@@ -64,11 +71,11 @@ theorem SuperharmonicOn.exists_lift (hd : d ≠ 0) (hU : IsOpen U) (hv : Superha
 3. *Superharmonic*: for `y ∈ ball x s`, `w = H` near `y` and `⨍ H = H y` for small balls. For `y ∈ U`, `y ∉ ball x s`: for small `s'`, `⨍_{ball y s'} w ≤ ⨍_{ball y s'} v ≤ v y = w y`.
 4. *Lower bounds*: if `m ≤ v` on `U`, then `m ≤ H` on the ball: comparison of the constant `m` (harmonic) with `H` (superharmonic on the open ball).
 5. *`w < 1` on the ball*: `H ≤ 1` by 2. If `H y = 1` for some `y` in the ball, `H` has a maximum there, so `H ≡ 1` on the (preconnected) ball by the strong maximum principle
-   (`TauCeti.Analysis.InnerProductSpace.Laplacian.StrongMaximumPrinciple`, or `IsCompact.harnack_inequality` / `HarmonicOnNhd.le_div_pow_mul_of_nonneg` applied to `1 - H ≥ 0`). But `H p ≤ v p < 1`.
+   (`TauCeti.eqOn_const_of_harmonicOnNhd_of_isMaxOn_of_isOpen`, in `Laplacian.StrongMaximumPrinciple`). But `H p ≤ v p < 1`.
 
 ## 4. Upper functions
 ```lean
-theorem isSupersolution_one (D A : Set (Space d)) (hU : IsOpen (D \ A)) :
+theorem isSupersolution_one (D A : Set (Space d)) :
     IsSupersolution D A (fun _ ↦ 1)
 
 theorem IsSupersolution.min_one (hv : IsSupersolution D A v) (hU : IsOpen (D \ A)) :
@@ -86,20 +93,20 @@ theorem harmonicMeasure_of_mem (hx : x ∈ A) : harmonicMeasure D A x = 1
 
 theorem harmonicMeasure_nonneg (hx : x ∈ D ∪ A) : 0 ≤ harmonicMeasure D A x
 
-theorem harmonicMeasure_le_one (hU : IsOpen (D \ A)) (hx : x ∈ D ∪ A) :
+theorem harmonicMeasure_le_one (hx : x ∈ D ∪ A) :
     harmonicMeasure D A x ≤ 1
 
 theorem harmonicMeasure_le (hv : IsSupersolution D A v) (hx : x ∈ D \ A) :
     harmonicMeasure D A x ≤ v x
 
-theorem le_harmonicMeasure (hU : IsOpen (D \ A)) (hx : x ∈ D \ A) {t : ℝ}
+theorem le_harmonicMeasure (hx : x ∈ D \ A) {t : ℝ}
     (h : ∀ v, IsSupersolution D A v → t ≤ v x) : t ≤ harmonicMeasure D A x
 
-theorem exists_isSupersolution_lt (hU : IsOpen (D \ A)) (hx : x ∈ D \ A) {t : ℝ}
+theorem exists_isSupersolution_lt (hx : x ∈ D \ A) {t : ℝ}
     (h : harmonicMeasure D A x < t) : ∃ v, IsSupersolution D A v ∧ v x < t
 ```
 
-For `x ∈ D \ A` the set in the definition is nonempty (it contains `1`) and bounded below by `0`. Use `csInf_le`, `le_csInf`, `exists_lt_of_csInf_lt`. (`IsOpen (D \ A)` is only used for the constant `1`.)
+For `x ∈ D \ A` the set in the definition is nonempty (it contains `1`) and bounded below by `0`. Use `csInf_le`, `le_csInf`, `exists_lt_of_csInf_lt`. (The average of the constant `1` over a ball is `1` for any `D \ A`: `setAverage_const`, `measure_ball_pos`.)
 
 ## 5. Independence of the base point
 ```lean
@@ -113,7 +120,7 @@ Let `Ω = D \ A` and `G = {x ∈ Ω | ∃ v, IsSupersolution D A v ∧ v x < 1}`
 * `Ω \ G` is open: let `x ∈ Ω \ G` and `closedBall x s ⊆ Ω`, `s > 0`. If some `p ∈ ball x s` were in `G`, take `v` with `v p < 1`, replace it by `min v 1`, and take `w` from `exists_lift`.
   `w` is an upper function: superharmonic; `w ≥ 0` (item 4 with `m = 0`); for `ξ ∈ A`, `ξ ∉ closedBall x s` (this ball is contained in `D \ A`), which is closed, so `w = min v 1` near `ξ`. As
   `x ∈ ball x s`, `w x < 1`, so `x ∈ G`, a contradiction. Hence `ball x s ⊆ Ω \ G`.
-Since `Ω` is preconnected and `p ∈ G`, `G = Ω` (`IsPreconnected.subset_of_disjoint`, or `isPreconnected_iff_subset_of_disjoint`).
+Since `Ω` is preconnected and `p ∈ G`, `G = Ω` (`IsPreconnected.subset_left_of_subset_union`).
 
 ## 6. The infimum is zero
 ```lean

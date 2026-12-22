@@ -45,6 +45,13 @@ Let `R_k = lam 2^k`, `S_k = ∑_{n∈I k} (ρ k n/‖cₙ‖)^κ ≥ 0`, `δ_k =
 1. *`δ_k ≤ harmonicMeasure D_k A x` for `x ∈ closedBall 0 R_k \ A`*. For `n ∈ I k`, `R_k ≤ ‖cₙ‖ ≤ 2R_k`, so `‖x - cₙ‖ ≤ 2‖cₙ‖` and `u x ≥ 2^(-κ) S_k` (`x ≠ cₙ` since `cₙ ∈ A`); and `14 R_k ≥ 7‖cₙ‖ ≥ 4‖cₙ‖`, so `b ≤ 4^(-κ) S_k ≤ 2^(-κ-1) S_k` because `κ ≥ 1`.
    So `(u x - b)/K_k ≥ δ_k`. If `I k = ∅` both sides are clear (`δ_k = 0`).
 2. *`0 ≤ δ_k ≤ 1`*: at `x = 0 ∉ A`, `δ_k ≤ harmonicMeasure D_k A 0 ≤ 1`.
-3. *Residue*. `∑ δ_k = ∞`, so for some `i ∈ {0,1,2,3}`, `∑_j δ_{i+4j} = ∞` (`summable_nat_add…`; `Nat.summable`-type lemma for residue classes: `Finset`/`Equiv` `Nat.divModEquiv`, or by contradiction: if the four series converge then so does their sum, since the partial sums to `4N` are bounded).
+3. *Residue*. `∑ δ_k = ∞`, so for some `i ∈ {0,1,2,3}`, `∑_j δ_{i+4j} = ∞`. Proof that `∃ i : Fin 4, ¬ Summable fun j : ℕ ↦ δ (i + 4 * j)` from `h0 : ∀ k, 0 ≤ δ k`, `h : ¬ Summable δ` (checked by the referee):
+   ```lean
+   by_contra! hc
+   refine h ((((Equiv.prodComm (Fin 4) ℕ).trans (Nat.divModEquiv 4).symm).summable_iff).1 ?_)
+   refine (summable_prod_of_nonneg fun _ ↦ h0 _).2
+     ⟨fun i ↦ (hc i).congr fun j ↦ ?_, Summable.of_finite⟩
+   simp [Nat.divModEquiv, add_comm, mul_comm]
+   ```
 4. *Iteration*. Let `v` be an upper function, and suppose `A` avoidable; choose `v` with `v 0 < 1` (`exists_isSupersolution_lt`). For fixed `J`, descending induction (or induction on `N` with `J = j+N`) shows, for `x ∈ closedBall 0 R_{i+4j} \ A`: `1 - v x ≤ ∏_{l=j}^{J-1} (1 - δ_{i+4l})`. For `j = J` the product is `1` and `v ≥ 0`. Step: `R_{i+4(j+1)} = 16 R_{i+4j}` and `one_sub_le_of_annulus` with `m` the product for `j+1`.
    So `1 - v 0 ≤ ∏_{l<J} (1 - δ_{i+4l}) ≤ exp(-∑_{l<J} δ_{i+4l}) → 0` (`Real.one_sub_le_exp_neg`; `not_summable_iff_tendsto_nat_atTop_of_nonneg`). Hence `v 0 ≥ 1`, a contradiction.

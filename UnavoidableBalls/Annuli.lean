@@ -6,7 +6,6 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import UnavoidableBalls.Kernel
-public import UnavoidableBalls.Geometry
 
 /-!
 # Balls in one annulus, and the iteration over the annuli
