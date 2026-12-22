@@ -211,7 +211,8 @@ private lemma lemma3_aux (hd : 3 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : 
 /-- **Lemma 3.** Let `A` be a closed set, avoidable from some point. For all large `R`, the points
 `x` of the sphere `S(0, R)` outside `A` at which the harmonic measure of `A` is at most `1/4` fill
 more than three quarters of the area of the sphere. (The sphere is parametrised by the unit sphere,
-and `volume.toSphere` is its surface measure.) -/
+and `volume.toSphere` is its surface measure. The set is not shown to be measurable: its size is the
+outer measure, and the proof finds a closed subset with the same lower bound.) -/
 theorem lemma3 (hd : 3 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableFrom A p) :
     ∃ R₀ > (0 : ℝ), ∀ R ≥ R₀,
       3 / 4 * (volume : Measure (Space d)).toSphere.real univ <

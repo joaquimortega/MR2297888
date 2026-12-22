@@ -1,91 +1,35 @@
 Resolving dependencies
 Building UBChallenge
-✖ [18399/18401] Building UBChallenge (2.7s)
-trace: .> LEAN_PATH=/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/Cli/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/batteries/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/Qq/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/aesop/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/proofwidgets/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/importGraph/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/LeanSearchClient/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/plausible/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/mathlib/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/TauCeti/.lake/build/lib/lean:/data/lean/papers-lean/MR2297888/.lake/build/lib/lean /data/lean/elan/toolchains/leanprover--lean4---v4.37.0-rc2/bin/lean /data/lean/papers-lean/MR2297888/UBChallenge.lean -o /data/lean/papers-lean/MR2297888/.lake/build/lib/lean/UBChallenge.olean -i /data/lean/papers-lean/MR2297888/.lake/build/lib/lean/UBChallenge.ilean -c /data/lean/papers-lean/MR2297888/.lake/build/ir/UBChallenge.c --setup /data/lean/papers-lean/MR2297888/.lake/build/ir/UBChallenge.setup.json --json
-warning: UBChallenge.lean:169:8: declaration uses `sorry`
-warning: UBChallenge.lean:183:8: declaration uses `sorry`
-warning: UBChallenge.lean:197:8: declaration uses `sorry`
-warning: UBChallenge.lean:210:8: declaration uses `sorry`
-warning: UBChallenge.lean:222:8: declaration uses `sorry`
-warning: UBChallenge.lean:234:8: declaration uses `sorry`
-warning: UBChallenge.lean:247:8: declaration uses `sorry`
-warning: UBChallenge.lean:264:8: declaration uses `sorry`
-warning: UBChallenge.lean:274:8: declaration uses `sorry`
-warning: UBChallenge.lean:285:8: declaration uses `sorry`
-warning: UBChallenge.lean:297:8: declaration uses `sorry`
-warning: UBChallenge.lean:311:8: declaration uses `sorry`
-warning: UBChallenge.lean:323:8: declaration uses `sorry`
-warning: UBChallenge.lean:336:8: declaration uses `sorry`
-warning: UBChallenge.lean:353:8: declaration uses `sorry`
-warning: UBChallenge.lean:366:8: declaration uses `sorry`
-error: UBChallenge.lean:379:90: Unknown identifier `a`
-
-Note: It is not possible to treat `a` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:379:75: Unknown identifier `x`
-
-Note: It is not possible to treat `x` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:380:37: Unknown identifier `a`
-
-Note: It is not possible to treat `a` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:380:42: Unknown identifier `x`
-
-Note: It is not possible to treat `x` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:380:52: Unknown identifier `x`
-
-Note: It is not possible to treat `x` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:380:56: Unknown identifier `a`
-
-Note: It is not possible to treat `a` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-warning: UBChallenge.lean:388:8: declaration uses `sorry`
-error: UBChallenge.lean:402:40: Unknown identifier `HarmonicOnNhd`
-
-Note: It is not possible to treat `HarmonicOnNhd` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:414:81: Unknown identifier `B`
-
-Note: It is not possible to treat `B` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:414:83: Unknown identifier `P`
-
-Note: It is not possible to treat `P` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:416:4: Unknown identifier `P`
-
-Note: It is not possible to treat `P` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:428:81: Unknown identifier `B`
-
-Note: It is not possible to treat `B` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:428:83: Unknown identifier `P`
-
-Note: It is not possible to treat `P` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:429:42: Unknown identifier `P`
-
-Note: It is not possible to treat `P` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:437:66: Unknown identifier `B`
-
-Note: It is not possible to treat `B` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:437:68: Unknown identifier `P`
-
-Note: It is not possible to treat `P` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:440:8: Unknown identifier `P`
-
-Note: It is not possible to treat `P` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:448:62: Unknown identifier `B`
-
-Note: It is not possible to treat `B` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:448:64: Unknown identifier `P`
-
-Note: It is not possible to treat `P` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:450:15: Unknown identifier `P`
-
-Note: It is not possible to treat `P` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:459:62: Unknown identifier `B`
-
-Note: It is not possible to treat `B` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:459:64: Unknown identifier `P`
-
-Note: It is not possible to treat `P` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-error: UBChallenge.lean:461:8: Unknown identifier `P`
-
-Note: It is not possible to treat `P` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
-Some required targets logged failures:
-- UBChallenge
-error: build failed
-error: Child exited with 1
+⚠ [18399/18401] Replayed UBChallenge
+warning: UBChallenge.lean:170:8: declaration uses `sorry`
+warning: UBChallenge.lean:184:8: declaration uses `sorry`
+warning: UBChallenge.lean:198:8: declaration uses `sorry`
+warning: UBChallenge.lean:211:8: declaration uses `sorry`
+warning: UBChallenge.lean:223:8: declaration uses `sorry`
+warning: UBChallenge.lean:235:8: declaration uses `sorry`
+warning: UBChallenge.lean:248:8: declaration uses `sorry`
+warning: UBChallenge.lean:265:8: declaration uses `sorry`
+warning: UBChallenge.lean:275:8: declaration uses `sorry`
+warning: UBChallenge.lean:286:8: declaration uses `sorry`
+warning: UBChallenge.lean:298:8: declaration uses `sorry`
+warning: UBChallenge.lean:313:8: declaration uses `sorry`
+warning: UBChallenge.lean:325:8: declaration uses `sorry`
+warning: UBChallenge.lean:338:8: declaration uses `sorry`
+warning: UBChallenge.lean:356:8: declaration uses `sorry`
+warning: UBChallenge.lean:369:8: declaration uses `sorry`
+warning: UBChallenge.lean:383:8: declaration uses `sorry`
+warning: UBChallenge.lean:393:8: declaration uses `sorry`
+warning: UBChallenge.lean:404:8: declaration uses `sorry`
+warning: UBChallenge.lean:419:8: declaration uses `sorry`
+warning: UBChallenge.lean:434:8: declaration uses `sorry`
+warning: UBChallenge.lean:445:8: declaration uses `sorry`
+warning: UBChallenge.lean:457:8: declaration uses `sorry`
+warning: UBChallenge.lean:469:8: declaration uses `sorry`
+Build completed successfully (18401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, UB.proposition1, UB.lemma1, UB.theorem1, UB.theorem1_hyperplane, UB.theorem1_codim_two, UB.avoidableFrom_codim_three, UB.beads_avoidableFrom_iff, UB.theorem2, UB.lemma2, UB.summable_iff_integrableOn, UB.avoidableFrom_iff_integrableOn_psi, UB.exists_unavoidable_small_solid_angle, UB.proposition2, UB.theorem3, UB.lemma3, UB.proposition3, UB.harmonicMeasure_closedBall, UB.harmonicMeasure_closedBall_two, UB.avoidableFrom_iff_exists_harmonic, UB.brownian_hitting_probability, UB.avoidableFrom_iff_brownian, UB.proposition1_brownian, UB.theorem1_brownian, UB.theorem2_brownian, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from UBChallenge
+Building UBSolution
+Build completed successfully (19586 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, UB.proposition1, UB.lemma1, UB.theorem1, UB.theorem1_hyperplane, UB.theorem1_codim_two, UB.avoidableFrom_codim_three, UB.beads_avoidableFrom_iff, UB.theorem2, UB.lemma2, UB.summable_iff_integrableOn, UB.avoidableFrom_iff_integrableOn_psi, UB.exists_unavoidable_small_solid_angle, UB.proposition2, UB.theorem3, UB.lemma3, UB.proposition3, UB.harmonicMeasure_closedBall, UB.harmonicMeasure_closedBall_two, UB.avoidableFrom_iff_exists_harmonic, UB.brownian_hitting_probability, UB.avoidableFrom_iff_brownian, UB.proposition1_brownian, UB.theorem1_brownian, UB.theorem2_brownian, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from UBSolution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!

@@ -155,7 +155,8 @@ section
 variable {d : ℕ}
 
 /-- **Akeroyd's question in space** (p. 224): there are unavoidable, separated balls that satisfy
-(1.2) and whose solid angles, comparable to `(rₙ / |cₙ|)^(d-1)`, have an arbitrarily small sum. -/
+(1.2) and for which the sum of `(rₙ / |cₙ|)^(d-1)` is arbitrarily small. The paper speaks of the sum
+of the solid angles; that they are comparable to these quantities is not formalized. -/
 theorem exists_unavoidable_small_solid_angle (hd : 3 ≤ d) {η : ℝ} (hη : 0 < η) :
     ∃ (c : ℕ → Space d) (r : ℕ → ℝ), IsBallConfiguration c r ∧ IsSeparated c ∧
       (∃ M, ∀ n, r n ^ (d - 2) * ‖c n‖ ^ 2 ≤ M) ∧ ¬ AvoidableFrom (ballUnion c r) 0 ∧
@@ -197,7 +198,8 @@ variable {d : ℕ} {A B : Set (Space d)} {p q x : Space d}
 /-- **Lemma 3.** Let `A` be a closed set, avoidable from some point. For all large `R`, the points
 `x` of the sphere `S(0, R)` outside `A` at which the harmonic measure of `A` is at most `1/4` fill
 more than three quarters of the area of the sphere. (The sphere is parametrised by the unit sphere,
-and `volume.toSphere` is its surface measure.) -/
+and `volume.toSphere` is its surface measure. The set is not shown to be measurable: its size is the
+outer measure, and the proof finds a closed subset with the same lower bound.) -/
 theorem lemma3 (hd : 3 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableFrom A p) :
     ∃ R₀ > (0 : ℝ), ∀ R ≥ R₀,
       3 / 4 * (volume : Measure (Space d)).toSphere.real univ <

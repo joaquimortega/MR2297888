@@ -1,0 +1,287 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "Configurations of balls that Brownian motion cannot avoid (Carroll–Ortega-Cerdà 2007)"
+  description: >-
+    A Lean 4 / Mathlib / Tau Ceti formalization of T. Carroll, J. Ortega-Cerdà, "Configurations of balls in
+    Euclidean space that Brownian motion cannot avoid", Ann. Acad. Sci. Fenn. Math. 32 (2007), 223–234
+    (MR2297888).
+
+    Setting. Disjoint closed balls B(c_n, r_n) in ℝ^d, d ≥ 3, are avoidable if Brownian motion starting at 0
+    has a positive probability of never hitting any of them.
+
+    Main results formalized: Proposition 1 (if ∑ (r_n/|c_n|)^(d-2) < ∞, the balls are avoidable);
+    Theorem 1 (the converse for separated centres with r_n^(d-2)|c_n|² bounded), with Lemma 1 and the
+    variants for centres on a subspace; Theorem 2 (regularly located balls with radii φ(|c_n|) are
+    avoidable iff ∫^∞ r φ(r)^(d-2) dr < ∞), with Lemma 2 and the generalization to a metric ψ; the
+    answer to a question of Akeroyd, Proposition 2 and Theorem 3 (examples of separated avoidable
+    balls with a divergent sum); Lemma 3 and Proposition 3 of Rosay (the union of two avoidable closed
+    sets is avoidable); and the equality of harmonic measure and hitting probability of Brownian motion.
+
+    Techniques. Harmonic measure is defined for all closed sets by the method of Perron, Wiener and
+    Brelot, as the infimum of the continuous upper functions. The estimates compare upper functions with
+    the finite or infinite sums ∑ (r_n/|x-c_n|)^(d-2) by the maximum principle. The recursion of the paper for
+    hitting probabilities of successive spheres becomes a recursion for 1 - v, v an upper function, so the
+    Markov property is not used. One divergence criterion over dyadic annuli gives Theorems 1 and 2;
+    points are counted by volume. Independence of the base point is proved with the Poisson
+    modification and the strong maximum principle, and the complement of the balls is shown to be connected by
+    a radial push. For Brownian motion, the harmonic measure is obtained as a limit of Dirichlet solutions
+    (exterior sphere condition, Harnack), and an optional stopping theorem for bounded harmonic
+    functions is proved directly: the path is observed at dyadic times until it is close to the closed set,
+    and each increment is estimated with the mean value property and the fourth moment of the Gaussian.
+    No stochastic integral and no strong Markov property are used.
+
+    The formalization was directed by an author of the paper (J. Ortega-Cerdà). NOTEBOOK.md records
+    29 corrections, gaps, clarifications and simplifications; a corrected version of the paper is
+    fixed/unavoidable_balls_fixed.pdf (55 changes).
+  authors:
+    - "Claude Opus 5.6 and Claude Sonnet (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Configurations of balls in Euclidean space that Brownian motion cannot avoid"
+    authors: ["Tom Carroll", "Joaquim Ortega-Cerdà"]
+    id: "Ann. Acad. Sci. Fenn. Math. 32 (2007), 223–234; MR2297888; arXiv:math/0601632"
+    type: "article"
+    location: "the whole paper"
+    relationship: "formalizes"
+    note: >-
+      The printed version is authoritative. All the numbered statements are correct; one step of the proof of
+      Theorem 3 is wrong as printed and is repaired (N-08). The gaps found are in NOTEBOOK.md.
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: >-
+      Lake dependency (commit b1f62893): subharmonic functions and the comparison principle, Dirichlet
+      problem (Poisson integral, Perron's method with exterior spheres), Harnack's inequality and convergence
+      theorem, mean value property on balls and spheres, Newtonian kernel.
+
+classification:
+  arxiv: ["math.CA", "math.PR"]
+  msc2020: ["31B05", "60J65", "31B15"]
+
+status:
+  scope: >-
+    Everything the paper proves, without hypotheses from the literature. The harmonic measure is proved to
+    be the hitting probability of Brownian motion for locally finite families of closed balls, for every
+    Brownian motion (Mathlib's IsBrownianReal, independent coordinates); the existence of Brownian motion is not
+    proved. Not formalized: the same equality for the general closed sets of Section 6, the quasi-everywhere
+    formulation there, the configuration of balls on spheres of p. 224 (lattice points are used), and the
+    comparison of the solid angle with (r/|c|)^(d-1). About 5417 lines in UnavoidableBalls/ (15 files);
+    no sorry, axiom or native_decide; no linter warning with the Mathlib standard set; 24 main theorems
+    checked by lake comparator.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "UB.proposition1"
+      file: "UnavoidableBalls/Summable.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.lemma1"
+      file: "UnavoidableBalls/TheoremOne.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.theorem1"
+      file: "UnavoidableBalls/TheoremOne.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.theorem1_hyperplane"
+      file: "UnavoidableBalls/TheoremOne.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.theorem1_codim_two"
+      file: "UnavoidableBalls/TheoremOne.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.avoidableFrom_codim_three"
+      file: "UnavoidableBalls/TheoremOne.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.beads_avoidableFrom_iff"
+      file: "UnavoidableBalls/TheoremOne.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.theorem2"
+      file: "UnavoidableBalls/Regular.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.lemma2"
+      file: "UnavoidableBalls/Regular.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.summable_iff_integrableOn"
+      file: "UnavoidableBalls/Regular.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.avoidableFrom_iff_integrableOn_psi"
+      file: "UnavoidableBalls/Regular.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.exists_unavoidable_small_solid_angle"
+      file: "UnavoidableBalls/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.proposition2"
+      file: "UnavoidableBalls/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.theorem3"
+      file: "UnavoidableBalls/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.lemma3"
+      file: "UnavoidableBalls/Addendum.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.proposition3"
+      file: "UnavoidableBalls/Addendum.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.harmonicMeasure_closedBall"
+      file: "UnavoidableBalls/Kernel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.harmonicMeasure_closedBall_two"
+      file: "UnavoidableBalls/Kernel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.avoidableFrom_iff_exists_harmonic"
+      file: "UnavoidableBalls/Exhaustion.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.brownian_hitting_probability"
+      file: "UnavoidableBalls/Brownian.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.avoidableFrom_iff_brownian"
+      file: "UnavoidableBalls/Brownian.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.proposition1_brownian"
+      file: "UnavoidableBalls/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.theorem1_brownian"
+      file: "UnavoidableBalls/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "UB.theorem2_brownian"
+      file: "UnavoidableBalls/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        One coordinator session: design, definitions, statements, a proof document per module, merging,
+        the corrected paper. Two independent referee agents for the scaffold (rv1, rv2) and one for the
+        audit of the paper (rv0). Each agent worked in its own git worktree with a memory-capped build
+        wrapper; a script checked at every merge that no frozen statement changed. A further agent
+        did the quality pass (blueprint/QUALITY_PASS.md).
+      cost:
+        wall_time: "about 4 hours (22 December 2026)"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only; Lean builds on one Linux workstation"
+      prompting_notes: >-
+        Guides for implementers and reviewers (blueprint/GUIDE_*.md); statements frozen after review.
+    - method: "agent"
+      models: ["claude-sonnet"]
+      framework: "Claude Code"
+      tool_setup: "Implementers: proofs of the reviewed scaffold from the module documents."
+      cost:
+        wall_time: "included above"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only"
+  spend_usd: "subscription-based usage"
+
+fidelity:
+  divergences: >-
+    Balls are indexed by an arbitrary type. "Non-overlapping" means disjoint closed balls; Proposition 1 has the
+    hypothesis that the balls are locally finite, implicit in the word "region". Harmonic measure is
+    defined with upper functions and then proved to be the hitting probability. Lemma 1 is stated for the
+    harmonic measure in B(0,16R) (formula (3.2)) and for every annulus, not only for large ones. In the Remark on
+    p. 231, ψ is measurable and the density condition is for x ≠ 0. The integrals are over (1,∞). In Lemma 3
+    and Proposition 3 the sets are closed, u_E is the harmonic measure, and the complements of A and B need not be
+    connected. In Theorem 3 "increasing" means nondecreasing. The statement of Lemma 3 was changed
+    once after the review (real instead of natural radii; NOTEBOOK.md).
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent Claude Opus 5.6 referee agents (reviews/rv0–rv2)"
+    - "Joaquim Ortega-Cerdà (author of the source; direction)"
+  notes: >-
+    The definitions, all statements and the proof documents were reviewed before implementation, with
+    Lean tests and numerics; the paper was audited separately. The main statements are checked by lake
+    comparator against the self-contained UBChallenge.lean.
+
+alignment:
+  namespace: "UB"
+  note: "Definitions: UnavoidableBalls/Defs.lean. Correspondence with the paper: README.md."
+
+acknowledgements: >-
+  Mathlib; Tau Ceti (TauCetiProject); leanprover/comparator; the formalization.yaml schema of the
+  mathlib-initiative.

@@ -24,7 +24,7 @@ Mechanical checks on the final tree:
   this pass). The statements and docstrings of the 24 main theorems are, as text, those of
   `impl-complete` (compared by script). `Defs.lean` is unchanged.
 
-Not run: `lake comparator`. `UBChallenge.lean` does not compile; see "Open remarks".
+`lake comparator` was not run during the pass; the coordinator ran it after the merge (see "After the pass").
 
 ### Q1–Q6
 
@@ -122,17 +122,18 @@ Proofs that were split, with the new private lemmas:
 
 ### Open remarks
 
-* **`UBChallenge.lean` does not compile, and it did not before the pass.** `scripts/extract_statements.py` copies
-  only the lines that start with `variable `, so it loses the second line of a `variable` command
-  (`{a p x : Space d}` in Kernel, `{P : Measure Ω} {B : …}` in Brownian and Main), and one block does not know
-  `HarmonicOnNhd` (no `open InnerProductSpace`). Moreover the committed `comparator/statements.lean` and
-  `UBChallenge.lean` still have `lemma3` before its correction. `UBSolution.lean` is not in the repository. The
-  scripts and the generated files were not changed here; they must be repaired and regenerated before
-  `lake comparator` can run.
 * The 24 main statements and the definitions were printed with the types of all numerals. No further
   elaboration trap was found: the numerals `ℕ` are dimensions and exponents (with `d ≥ 3` where `d - 2`
   occurs), and the quotients `1/4` and `3/4` are real.
-* Docstrings of main theorems, not changed: `lemma3` speaks of the area of a set whose measurability is not proved
-  (the statement uses the outer measure; the proof gives a closed subset with the same bound);
-  `exists_unavoidable_small_solid_angle` calls the solid angles "comparable to" `(rₙ/|cₙ|)^(d-1)`, which is not
-  formalized (README, section 1).
+
+### After the pass
+
+Changes by the coordinator after the merge:
+
+* `scripts/extract_statements.py` now copies `variable` commands of several lines and opens the namespaces of
+  `Defs.lean`; before that, `UBChallenge.lean` did not compile. `comparator/statements.lean` and `UBChallenge.lean`
+  were regenerated, with the corrected `lemma3`.
+* Two docstrings of main theorems promised more than the statements and were corrected; the statements are the
+  same. `lemma3`: the set is measured with the outer measure (the proof gives a closed subset with the same bound).
+  `exists_unavoidable_small_solid_angle`: the theorem is about the sum of `(rₙ/|cₙ|)^(d-1)`; the comparison with the
+  solid angles is not formalized.
