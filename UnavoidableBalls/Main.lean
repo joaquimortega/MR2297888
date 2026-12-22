@@ -30,21 +30,22 @@ variable {d : ℕ} {ι : Type*} {c : ι → Space d} {r : ι → ℝ} {Ω : Type
 theorem proposition1_brownian (hd : 3 ≤ d) (hB : IsBrownianMotion B P)
     (h : IsBallConfiguration c r) (hfin : LocallyFinite fun n ↦ closedBall (c n) (r n))
     (hs : Summable fun n ↦ (r n / ‖c n‖) ^ (d - 2)) :
-    0 < P {ω | ∀ t, B t ω ∉ ballUnion c r} := by
-  sorry
+    0 < P {ω | ∀ t, B t ω ∉ ballUnion c r} :=
+  (avoidableFrom_iff_brownian hd h hfin hB).1 (proposition1 hd h hfin hs)
 
 /-- **Theorem 1** for Brownian motion. -/
 theorem theorem1_brownian (hd : 3 ≤ d) (hB : IsBrownianMotion B P) (h : IsBallConfiguration c r)
     (hsep : IsSeparated c) (hM : ∃ M, ∀ n, r n ^ (d - 2) * ‖c n‖ ^ 2 ≤ M)
     (hav : 0 < P {ω | ∀ t, B t ω ∉ ballUnion c r}) :
-    Summable fun n ↦ (r n / ‖c n‖) ^ (d - 2) := by
-  sorry
+    Summable fun n ↦ (r n / ‖c n‖) ^ (d - 2) :=
+  theorem1 hd h hsep hM ((avoidableFrom_iff_brownian hd h (h.locallyFinite hsep) hB).2 hav)
 
 /-- **Theorem 2** for Brownian motion. -/
 theorem theorem2_brownian (hd : 3 ≤ d) (hB : IsBrownianMotion B P) (h : IsBallConfiguration c r)
     {φ : ℝ → ℝ} (hreg : IsRegularlyLocated c r φ) :
     0 < P {ω | ∀ t, B t ω ∉ ballUnion c r} ↔
-      IntegrableOn (fun t ↦ t * φ t ^ (d - 2)) (Ioi 1) := by
-  sorry
+      IntegrableOn (fun t ↦ t * φ t ^ (d - 2)) (Ioi 1) :=
+  (avoidableFrom_iff_brownian hd h (h.locallyFinite hreg.separated) hB).symm.trans
+    (theorem2 hd h hreg)
 
 end UB
