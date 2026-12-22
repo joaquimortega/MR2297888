@@ -24,8 +24,8 @@ imports.
   arbitrary index type `ι`; the paper has `ι = ℕ`.
 * `harmonicMeasure D A x` is the paper's `ω(x, ∂A; D \ A)`, by the method of Perron, Wiener and
   Brelot: the infimum at `x` of the nonnegative continuous superharmonic functions on `D \ A`
-  whose lower limits on `A` are at least `1`. The case `D = univ` is the harmonic measure of the finite boundary of
-  `ℝᵈ \ A`. It is the probability that Brownian motion started at `x` hits `A`
+  whose lower limits on `A` are at least `1`. The case `D = univ` is the harmonic measure of the
+  finite boundary of `ℝᵈ \ A`. It is the probability that Brownian motion started at `x` hits `A`
   (`UB.brownian_hitting_probability`, for the families of balls of the paper).
 * A set `A` is avoidable from `p` if this harmonic measure at `p` is less than `1`.
 -/
