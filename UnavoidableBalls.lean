@@ -8,6 +8,7 @@ public import UnavoidableBalls.Summable
 public import UnavoidableBalls.Annuli
 public import UnavoidableBalls.TheoremOne
 public import UnavoidableBalls.Regular
+public import UnavoidableBalls.ExamplesLattice
 public import UnavoidableBalls.Examples
 public import UnavoidableBalls.Addendum
 public import UnavoidableBalls.Exhaustion

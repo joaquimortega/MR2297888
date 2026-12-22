@@ -60,3 +60,15 @@ theorem proposition2 :
 *Lower bound*. `x` in the ball `i`: for `i' ≠ i`, `‖x - c_{i'}‖ ≤ |i-i'| + 1/4 ≤ 2|i-i'|`. On one side of `i` there are at least `k_n` balls (`2k_n - 1` others), so the sum is `≥ ½∑_{l=1}^{k_n} 1/l ≥ ½ log k_n = ½ n² log 2 =: L_j` (`log_add_one_le_harmonic`), positive for `n ≥ 1`.
 *Avoidable*. `∑ 2k_n/(m_nL_j) = ∑_{n≥n₀} 4/(n³ log 2) < 1` for `n₀ = 5`: `1/n³ ≤ (1/n₀)(1/(n-1) - 1/n)` for `n ≥ n₀`, so the sum is at most `4/(log 2 · n₀(n₀-1)) = 1/(5 log 2) < 0.29`.
 *Divergence*. The string `n` contributes `≥ 2k_n (1/4)/(m_n + 2k_n) = 1/(2(n+2))`, not summable.
+
+## Implementation notes
+
+All four statements are proved. No statement problem found; every hypothesis is used.
+
+* Files: the private-style helpers on lattice points, sigma-type clusters and cubes are in `UnavoidableBalls/ExamplesLattice.lean` (public, since they are used from
+  `Examples.lean`): `lat`, `lattice_config`, `summable_norm_lat_rpow`, `not_summable_sigma`, `exists_cluster_sizes`, `cube_lower_bound`, `exists_far_cubes`.
+* Akeroyd: convergence comes from `ZLattice.summable_norm_rpow` on the span of the standard basis, and the small tail from `tendsto_tsum_compl_atTop_zero`; no dyadic shells.
+  Divergence uses, instead of shells, the disjoint cubes `2^(k+K) ≤ z_i < 2^(k+K) + 2^k`, `K = ⌈m₀⌉`: each contributes at least `(d 2^(K+1))^(-d)` to `∑ ‖z‖^(-d)`.
+  So `le_card_of_cover` and `card_le_of_separated` are not needed.
+* Theorem 3: `N_j = ∑_{i ≤ j} (M_i + 1)` where `M_i` is a threshold beyond which both conditions on `N_i` hold (no recursive maximum); `q = 2(2d)^κ + d + 1`.
+* Proposition 2: the strings are indexed by `j = n - 5 ≥ 0`; the balls used for the lower bound are those at distance `1, …, k` on one side of the given ball.
