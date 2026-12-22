@@ -21,3 +21,4 @@ Practical notes.
   missing a `public import` of the Tau Ceti file that contains it.
 * The linters of `lakefile.toml` must be silent in your files: no unused variables, no `simp` warnings, lines ≤ 100, no `Classical` decidability remarks.
 * If you cannot finish something, say exactly which declarations still contain `sorry`. An honest partial result is useful; a hidden gap is not.
+**Memory**: every Lean program must run under the memory cap, so only through `scripts/lbuild …` or `scripts/lbuild --file F.lean`. Never `lake env lean`, `lake build`, `leanchecker` or `comparator` directly. The machine is shared and crashed once because of this.

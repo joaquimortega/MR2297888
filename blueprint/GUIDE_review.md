@@ -5,3 +5,4 @@ counterexamples, use numerics; (2) faithfulness to the printed paper; (3) minima
 a literal implementer, library names exist; (5) interfaces between modules agree, no duplicates; (6) NOTEBOOK candidates against the PDF.
 Write `reviews/rvN_….md`: verdict per module; numbered findings (declaration, blocker/major/minor, reason, exact proposed fix). Commit only it.
 Final message: verdicts, blockers and majors, one line each.
+**Memory**: every Lean program must run under the memory cap, so only through `scripts/lbuild …` or `scripts/lbuild --file F.lean`. Never `lake env lean`, `lake build`, `leanchecker` or `comparator` directly. The machine is shared and crashed once because of this.
