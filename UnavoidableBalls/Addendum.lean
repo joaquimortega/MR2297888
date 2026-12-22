@@ -21,12 +21,8 @@ Lemma 3 and Proposition 3 (due to J.-P. Rosay), for arbitrary closed sets.
 The paper's condition `u ≡ 1` quasi-everywhere on the boundary is replaced by upper functions, so
 no capacity is needed.
 
-In the statement of `UB.lemma3` the radius `R` is a natural number (this is how `∃ R₀ > 0`
-elaborates); the proof holds for all large real radii, which is the private `lemma3_aux` used in
-Proposition 3.
-
-The set of directions in Lemma 3 need not be shown to be measurable: the
-proof gives a closed subset of it with the required measure, which is also what Proposition 3 uses.
+The set of directions in Lemma 3 need not be shown to be measurable: the proof gives a closed subset
+of it with the required measure, which is also what Proposition 3 uses.
 -/
 
 @[expose] public noncomputable section
@@ -233,14 +229,13 @@ private lemma lemma3_aux (hd : 3 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : 
 more than three quarters of the area of the sphere. (The sphere is parametrised by the unit sphere,
 and `volume.toSphere` is its surface measure.) -/
 theorem lemma3 (hd : 3 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableFrom A p) :
-    ∃ R₀ > 0, ∀ R ≥ R₀,
+    ∃ R₀ > (0 : ℝ), ∀ R ≥ R₀,
       3 / 4 * (volume : Measure (Space d)).toSphere.real univ <
         (volume : Measure (Space d)).toSphere.real
           {θ | R • (θ : Space d) ∉ A ∧ harmonicMeasure univ A (R • (θ : Space d)) ≤ 1 / 4} := by
   obtain ⟨R₀, hR₀, h⟩ := lemma3_aux hd hA hp hav
-  refine ⟨⌈R₀⌉₊, Nat.ceil_pos.2 hR₀, fun R hR ↦ ?_⟩
-  obtain ⟨Z, -, hZ, hZμ⟩ := h R (Nat.ceil_le.1 hR)
-  simp only [Nat.cast_smul_eq_nsmul] at hZ
+  refine ⟨R₀, hR₀, fun R hR ↦ ?_⟩
+  obtain ⟨Z, -, hZ, hZμ⟩ := h R hR
   exact hZμ.trans_le (measureReal_mono hZ)
 
 /-- **Proposition 3.** If the closed sets `A` and `B` are avoidable and `ℝᵈ \ (A ∪ B)` is connected,

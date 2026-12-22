@@ -5,7 +5,7 @@ The paper's `u_E ≡ 1` q.e. on `∂E` is replaced by upper functions, so no cap
 
 ```lean
 theorem lemma3 (hd : 3 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableFrom A p) :
-    ∃ R₀ > 0, ∀ R ≥ R₀,
+    ∃ R₀ > (0 : ℝ), ∀ R ≥ R₀,
       3 / 4 * (volume : Measure (Space d)).toSphere.real univ <
         (volume : Measure (Space d)).toSphere.real
           {θ | R • (θ : Space d) ∉ A ∧ harmonicMeasure univ A (R • (θ : Space d)) ≤ 1 / 4}

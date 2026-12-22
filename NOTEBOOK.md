@@ -37,4 +37,4 @@ The entries were checked by an independent referee (`reviews/rv0_paper_audit.md`
 | N-29 | 231 | T | "`B̄_1, B̄_2, … B̄_{2k}`": comma after the dots. |
 
 ## Clarifications needed in the formalization
-Added during the implementation.
+* **Lemma 3, types of the radii.** The first Lean statement had `∃ R₀ > 0, ∀ R ≥ R₀, …`, which Lean read with natural numbers `R₀`, `R`; the reviewers did not notice. The implementer did. It is now `∃ R₀ > (0 : ℝ)`. After this the binder types of all declarations were printed and checked; there was no other case.
