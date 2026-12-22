@@ -12,14 +12,14 @@ Everything the paper proves, in `ℝᵈ`, `d ≥ 3`:
 * the harmonic measure of a sphere (p. 224) and the fact that a disk hides infinity in the plane (p. 223);
 * **Brownian motion**: the harmonic measure used in the statements is the hitting probability of Brownian motion (`Mathlib`'s `IsBrownianReal` in each coordinate, independent coordinates).
 
-Not formalized: the description of avoidable sets by functions equal to `1` quasi-everywhere on the boundary (p. 233–234; upper functions are used instead), the comparison of the solid angle with `(r/|c|)^(d-1)`,
+Not formalized: the description of avoidable sets by functions equal to `1` quasi-everywhere on the boundary (p. 233–234; upper functions are used instead) and the equality of the harmonic measure with the hitting probability for the general closed sets of the addendum (it is proved for locally finite balls), the configuration of balls on spheres of p. 224 (replaced by lattice points), the comparison of the solid angle with `(r/|c|)^(d-1)`,
 the existence of Brownian motion (the theorems hold for every Brownian motion; Mathlib has the definition only).
 
 ## 2. Route, and where it differs from the paper
 * **Definition.** `harmonicMeasure D A x` is the Perron–Wiener–Brelot harmonic measure: infimum of the upper functions. It makes sense for all closed sets, so the addendum has the same definition as the rest.
 * **No Markov property.** `P_{j+1} ≤ Q_j P_j` is replaced by a recursion for `sup (1 - v)`, `v` an upper function (M05). Only the maximum principle is used. Brownian motion appears only in M11.
 * **One criterion** (`not_avoidableFrom_of_not_summable`) gives Theorem 1, its variants, Lemma 2 and Theorem 2. If the sum `u` over the annulus `j` is at most `K_j` on the balls, then `1 - Q_j ≥ c σ_j/K_j`.
-  For regularly located balls `K_j = 1 + Cσ_j`, so Theorem 2 does not need Lemma 2 nor the alternative between bounded and unbounded `r²φ^(d-2)`.
+  For regularly located balls we use the smaller radii `φ(2^{j+1})` in the annulus `j`; then `K_j = 1 + Cσ_j`, so Theorem 2 does not need Lemma 2 nor the alternative between bounded and unbounded `r²φ^(d-2)`.
 * **Clusters** (M08) are cubes of the lattice; the lower bound of `u` on a cluster uses only its diameter.
 
 ## 3. Modules

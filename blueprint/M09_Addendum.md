@@ -1,10 +1,10 @@
 # M09 Addendum — Lemma 3 and Proposition 3 (Rosay)
 
-File `UnavoidableBalls/Addendum.lean`. Depends on: M01; Tau Ceti `PDE.Harnack.Basic`, `PDE.PoissonIntegral.Ball`, `Harmonic.MeanValue.Basic`. `σ = volume.toSphere`, the surface measure of the unit sphere, `|σ| = σ(univ) ∈ (0,∞)` (`d ≥ 2`). `ω = harmonicMeasure univ A`.
+File `UnavoidableBalls/Addendum.lean`. Depends on: M01; Tau Ceti `PDE.Harnack.Basic`, `PDE.PoissonIntegral.Ball`, `Harmonic.MeanValue.Basic`. `σ = volume.toSphere`, the surface measure of the unit sphere, `|σ| = σ(univ) ∈ (0,∞)`. `ω = harmonicMeasure univ A`.
 The paper's `u_E ≡ 1` q.e. on `∂E` is replaced by upper functions, so no capacity is needed.
 
 ```lean
-theorem lemma3 (hd : 2 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableFrom A p) :
+theorem lemma3 (hd : 3 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableFrom A p) :
     ∃ R₀ > 0, ∀ R ≥ R₀,
       3 / 4 * (volume : Measure (Space d)).toSphere.real univ <
         (volume : Measure (Space d)).toSphere.real
@@ -21,7 +21,7 @@ theorem lemma3 (hd : 2 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableF
 6. Mean value property (`InnerProductSpace.HarmonicOnNhd.integral_toSphere_eq_of_continuousOn`): `∫ H(R•θ) dσ = |σ| H 0 < |σ|/16`, and `∫ g dσ ≥ σ(k)/4`. So `σ(k) ≤ 4 (s/r₁)^d |σ|/32 = (s/r₁)^d|σ|/8`. Taking the supremum over `k`: `σ(G_R) ≤ (s/r₁)^d|σ|/8 < |σ|/4`.
 
 ```lean
-theorem proposition3 (hd : 2 ≤ d) (hA : IsClosed A) (hB : IsClosed B)
+theorem proposition3 (hd : 3 ≤ d) (hA : IsClosed A) (hB : IsClosed B)
     (hconn : IsPreconnected (A ∪ B)ᶜ) (hp : p ∉ A) (hAp : AvoidableFrom A p) (hq : q ∉ B)
     (hBq : AvoidableFrom B q) (hx : x ∉ A ∪ B) : AvoidableFrom (A ∪ B) x
 ```

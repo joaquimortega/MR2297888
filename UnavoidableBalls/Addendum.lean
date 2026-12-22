@@ -28,7 +28,7 @@ variable {d : ℕ} {A B : Set (Space d)} {p q x : Space d}
 `x` of the sphere `S(0, R)` outside `A` at which the harmonic measure of `A` is at most `1/4` fill
 more than three quarters of the area of the sphere. (The sphere is parametrised by the unit sphere,
 and `volume.toSphere` is its surface measure.) -/
-theorem lemma3 (hd : 2 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableFrom A p) :
+theorem lemma3 (hd : 3 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableFrom A p) :
     ∃ R₀ > 0, ∀ R ≥ R₀,
       3 / 4 * (volume : Measure (Space d)).toSphere.real univ <
         (volume : Measure (Space d)).toSphere.real
@@ -37,7 +37,7 @@ theorem lemma3 (hd : 2 ≤ d) (hA : IsClosed A) (hp : p ∉ A) (hav : AvoidableF
 
 /-- **Proposition 3.** If the closed sets `A` and `B` are avoidable and `ℝᵈ \ (A ∪ B)` is connected,
 then `A ∪ B` is avoidable, from every point outside it. -/
-theorem proposition3 (hd : 2 ≤ d) (hA : IsClosed A) (hB : IsClosed B)
+theorem proposition3 (hd : 3 ≤ d) (hA : IsClosed A) (hB : IsClosed B)
     (hconn : IsPreconnected (A ∪ B)ᶜ) (hp : p ∉ A) (hAp : AvoidableFrom A p) (hq : q ∉ B)
     (hBq : AvoidableFrom B q) (hx : x ∉ A ∪ B) : AvoidableFrom (A ∪ B) x := by
   sorry
